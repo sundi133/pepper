@@ -42,6 +42,13 @@ interface ReasoningProps extends Omit<React.ComponentProps<"div">, "children"> {
   /** Collapsed by default, also while streaming. Nothing ever closes it on a timer. */
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
+  /**
+   * (pepper) Replaces the "Thinking" / "Thought for N s" header text and hides the timer. Use when
+   * the elapsed time on this page would be wrong (e.g. opened mid-scan or after it finished).
+   */
+  label?: React.ReactNode
+  /** (pepper) Keep the newest line in view. Defaults to only while streaming, as upstream. */
+  stickToBottom?: boolean
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -109,6 +116,8 @@ function Reasoning({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  label,
+  stickToBottom,
   className,
   ...props
 }: ReasoningProps) {
@@ -134,7 +143,7 @@ function Reasoning({
       : `Thought for ${formatChatcnDuration(Math.max(ms, 1000), { precise: false })}`
 
   const { innerRef, height } = useChatcnAutoHeight({ enabled: streaming && open })
-  const scrollRef = useChatcnStickToBottom(text, { enabled: streaming })
+  const scrollRef = useChatcnStickToBottom(text, { enabled: stickToBottom ?? streaming })
 
   const isCard = variant === "card"
   const isMinimal = variant === "minimal"
@@ -142,9 +151,9 @@ function Reasoning({
   const header = streaming ? (
     <>
       <ShimmerText className={cn("shrink-0 whitespace-nowrap", isMinimal && "font-normal")}>
-        Thinking
+        {label ?? "Thinking"}
       </ShimmerText>
-      {seconds && ms !== undefined && ms >= 1000 ? (
+      {label === undefined && seconds && ms !== undefined && ms >= 1000 ? (
         <span className="chatcn-text-12 text-chatcn-fg-subtle shrink-0 tabular-nums">
           {seconds}
         </span>
@@ -167,7 +176,7 @@ function Reasoning({
           "text-chatcn-fg-muted group-hover/reasoning-trigger:text-chatcn-fg transition-colors duration-150",
         )}
       >
-        {doneLabel}
+        {label ?? doneLabel}
       </span>
       {redacted ? (
         <span className="chatcn-text-12 text-chatcn-fg-subtle flex min-w-0 items-center gap-1 [&_svg]:size-3.5">

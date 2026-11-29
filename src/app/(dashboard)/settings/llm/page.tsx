@@ -21,8 +21,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  CheckCircle2,
-  XCircle,
   Loader2,
   Shield,
   Sparkles,
@@ -31,6 +29,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { toast } from "sonner";
+import { ModelStatus } from "@/@ui/chatcn/model-status";
 import { PageBreadcrumb } from "@/components/layout/page-breadcrumb";
 import {
   Dialog,
@@ -551,17 +550,22 @@ export default function LlmSettingsPage() {
             </div>
           )}
 
+          {/* Explicit titles: ModelStatus's default headlines describe provider
+              incidents ("X is unavailable"), but a failed test is usually a key,
+              URL or permission problem, so keep the test's own wording. */}
           {testResult === "success" && (
-            <div className="flex items-center gap-2 rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-              Connection successful — provider is reachable
-            </div>
+            <ModelStatus
+              status="operational"
+              model={settings.llmModel}
+              title="Connection successful — provider is reachable"
+            />
           )}
           {testResult === "error" && (
-            <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-              <XCircle className="h-4 w-4 shrink-0" />
-              {testError || "Connection failed"}
-            </div>
+            <ModelStatus
+              status="outage"
+              model={settings.llmModel}
+              title={testError || "Connection failed"}
+            />
           )}
 
           {settings.llmProvider === "ollama" && (

@@ -96,6 +96,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { CodeBlock } from "@/@ui/chatcn/code-block";
 
 
 /**
@@ -696,9 +697,7 @@ function MaliciousPkgFindingReport({ finding, sourceContext }: { finding: Findin
               <h3 className="font-semibold text-xs flex items-center gap-2 mb-2">
                 <span>📋</span> Detection Evidence
               </h3>
-              <pre className="bg-muted/50 p-2 rounded text-xs font-mono overflow-x-auto max-h-32 border border-border/60">
-                {finding.snippet}
-              </pre>
+              <FindingCode code={finding.snippet} filePath={finding.filePath} />
             </div>
           )}
         </div>
@@ -750,9 +749,7 @@ function MaliciousPkgFindingReport({ finding, sourceContext }: { finding: Findin
 
         <div className="rounded-lg border border-red-500/30 bg-red-950/20 dark:bg-red-950/40 p-3 mb-3">
           <p className="text-xs font-semibold text-red-500 dark:text-red-400 mb-2">Removal Command</p>
-          <pre className="bg-background border border-border/60 p-2 rounded text-xs font-mono overflow-x-auto text-foreground">
-            npm uninstall {finding.ruleId}
-          </pre>
+          <FindingCode code={`npm uninstall ${finding.ruleId ?? ""}`} language="bash" />
         </div>
 
         <div className="space-y-2">
@@ -822,6 +819,45 @@ function ScaField({ label, children }: { label: string; children: ReactNode }) {
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
       <div className="mt-0.5 break-words text-foreground">{children}</div>
     </div>
+  );
+}
+
+/**
+ * Highlighting language from a finding's file path ("src/a.ts" -> "ts", "Dockerfile" ->
+ * "dockerfile", "app.apk!/com/A.java" -> "java"). Undefined when unknown; the code block then
+ * shows plain text, so an unrecognized extension never hides the code.
+ */
+function languageFromPath(filePath?: string | null): string | undefined {
+  if (!filePath) return undefined;
+  const base = (filePath.split(/[\\/!]/).pop() || "").toLowerCase();
+  if (base === "dockerfile" || base.startsWith("dockerfile.")) return "dockerfile";
+  const dot = base.lastIndexOf(".");
+  return dot > 0 ? base.slice(dot + 1) : undefined;
+}
+
+/**
+ * A finding's code (snippet, config, AI fix code) in the chatcn code block: same text as
+ * before, plus a copy button, syntax colors and a wrap toggle. Long blocks collapse behind
+ * "Show N more lines" rather than being cut off.
+ */
+function FindingCode({
+  code,
+  filePath,
+  language,
+  wrap = false,
+}: {
+  code: string;
+  filePath?: string | null;
+  language?: string;
+  wrap?: boolean;
+}) {
+  return (
+    <CodeBlock
+      code={code}
+      language={language ?? languageFromPath(filePath)}
+      defaultWrap={wrap}
+      className="max-w-full text-xs"
+    />
   );
 }
 
@@ -1345,9 +1381,7 @@ function IacFindingReport({
               <h3 className="font-semibold text-xs flex items-center gap-2 mb-2">
                 <span>📝</span> Configuration
               </h3>
-              <pre className="bg-muted/50 p-2 rounded text-xs font-mono overflow-x-auto max-h-32 border border-border/60">
-                {finding.snippet}
-              </pre>
+              <FindingCode code={finding.snippet} filePath={finding.filePath} />
             </div>
           )}
         </div>
@@ -1458,9 +1492,7 @@ function PatternMatchReport({ finding }: { finding: Finding }) {
       ) : null}
       {finding.snippet ? (
         <ReportBlock title="Code evidence">
-          <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border/60 bg-background/80 p-3 text-xs font-mono leading-relaxed text-foreground">
-            {finding.snippet}
-          </pre>
+          <FindingCode code={finding.snippet} filePath={finding.filePath} wrap />
         </ReportBlock>
       ) : null}
     </section>
@@ -1512,14 +1544,7 @@ function ReportRichText({ text }: { text: string }) {
     <div className="space-y-3">
       {blocks.map((block, i) => {
         if (block.type === "code") {
-          return (
-            <pre
-              key={i}
-              className="max-w-full overflow-x-auto rounded-lg border border-border/60 bg-muted/80 p-3 text-xs font-mono leading-relaxed text-foreground"
-            >
-              {block.content}
-            </pre>
-          );
+          return <FindingCode key={i} code={block.content} />;
         }
         if (block.type === "orderedList") {
           return (
@@ -1532,11 +1557,7 @@ function ReportRichText({ text }: { text: string }) {
                     <span className="text-foreground/40 mt-0.5 shrink-0">•</span>
                     <div className="min-w-0 space-y-2">
                       {textPart && <span className="text-sm leading-6 text-muted-foreground"><InlineMarkdown text={stripReportLabels(textPart)} /></span>}
-                      {codeMatch && (
-                        <pre className="overflow-x-auto rounded-lg border border-border/60 bg-muted/80 p-3 text-xs font-mono leading-relaxed text-foreground">
-                          {codeMatch[1].trim()}
-                        </pre>
-                      )}
+                      {codeMatch && <FindingCode code={codeMatch[1].trim()} />}
                     </div>
                   </li>
                 );
@@ -1717,11 +1738,7 @@ function ReportPlainList({ items }: { items: string[] }) {
                   <InlineMarkdown text={textPart} />
                 </div>
               )}
-              {codePart && (
-                <pre className="max-w-full overflow-x-auto rounded-lg border border-border/60 bg-muted/80 p-3 text-xs font-mono leading-relaxed text-foreground">
-                  <code>{codePart}</code>
-                </pre>
-              )}
+              {codePart && <FindingCode code={codePart} />}
             </div>
           </li>
         );
@@ -1851,9 +1868,7 @@ function K8sFindingReport({ finding }: { finding: Finding; sourceContext?: Findi
 
           {finding.snippet && (
             <ReportBlock title="Evidence" icon="🧩">
-              <pre className="overflow-x-auto rounded-md bg-muted px-3 py-2 text-xs whitespace-pre-wrap text-foreground">
-                {finding.snippet}
-              </pre>
+              <FindingCode code={finding.snippet} filePath={finding.filePath} wrap />
             </ReportBlock>
           )}
 

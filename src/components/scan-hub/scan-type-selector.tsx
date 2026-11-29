@@ -27,8 +27,8 @@ const chip = (active: boolean, compact: boolean) =>
     "flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
     compact && "px-2.5 py-1.5",
     active
-      ? "border-indigo-200 bg-indigo-50 text-indigo-700 shadow-sm dark:border-indigo-700/60 dark:bg-indigo-950/30 dark:text-indigo-300"
-      : "border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400",
+      ? "border-border bg-muted text-foreground shadow-sm dark:border-border/60 dark:bg-muted/30"
+      : "border-slate-200 bg-white text-slate-600 hover:border-chatcn-border-hover hover:bg-muted/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400",
   );
 
 /**
@@ -97,7 +97,7 @@ export function ScanTypeSelector({
           type="checkbox"
           checked={diffOnly}
           onChange={(e) => emit(picked, e.target.checked)}
-          className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 accent-indigo-600"
+          className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 accent-primary"
         />
         <span>
           <span className="font-semibold text-slate-700 dark:text-slate-300">PR Diff</span>

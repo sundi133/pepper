@@ -306,43 +306,48 @@
   }
 }
 
-/* Pepper Security — warm coral primary + slate neutrals + teal accent */
+/*
+ * App palette = chatcn theme. Pepper's shadcn tokens point at the chatcn tokens
+ * (defined below for light and in .dark for dark), so every shadcn primitive
+ * follows chatcn in both modes. The references resolve on <html>, where
+ * next-themes puts the .dark class, so no separate .dark mapping is needed.
+ */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.988 0.006 85);
-  --foreground: oklch(0.21 0.035 265);
-  --card: oklch(1 0.002 85);
-  --card-foreground: oklch(0.21 0.035 265);
-  --popover: oklch(1 0.002 85);
-  --popover-foreground: oklch(0.21 0.035 265);
-  --primary: oklch(0.52 0.19 38);
-  --primary-foreground: oklch(0.99 0.005 85);
-  --secondary: oklch(0.96 0.012 265);
-  --secondary-foreground: oklch(0.28 0.04 265);
-  --muted: oklch(0.94 0.01 265);
-  --muted-foreground: oklch(0.45 0.03 265);
-  --accent: oklch(0.93 0.045 195);
-  --accent-foreground: oklch(0.28 0.08 195);
-  --destructive: oklch(0.55 0.22 25);
+  --radius: 0.5rem;
+  --background: var(--chatcn-bg);
+  --foreground: var(--chatcn-fg);
+  --card: var(--chatcn-card);
+  --card-foreground: var(--chatcn-fg);
+  --popover: var(--chatcn-surface);
+  --popover-foreground: var(--chatcn-fg);
+  --primary: var(--chatcn-primary);
+  --primary-foreground: var(--chatcn-primary-fg);
+  --secondary: var(--chatcn-fill);
+  --secondary-foreground: var(--chatcn-fg);
+  --muted: var(--chatcn-fill);
+  --muted-foreground: var(--chatcn-fg-subtle);
+  --accent: var(--chatcn-fill-hover);
+  --accent-foreground: var(--chatcn-fg);
+  --destructive: var(--chatcn-red);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.88 0.015 265);
-  --input: oklch(0.9 0.012 265);
-  --ring: oklch(0.52 0.19 38);
-  --chart-1: oklch(0.55 0.2 25);
-  --chart-2: oklch(0.58 0.16 55);
-  --chart-3: oklch(0.52 0.14 195);
-  --chart-4: oklch(0.5 0.12 265);
-  --chart-5: oklch(0.52 0.19 38);
-  --sidebar: oklch(0.99 0.004 85);
-  --sidebar-foreground: oklch(0.24 0.035 265);
-  --sidebar-primary: oklch(0.52 0.19 38);
-  --sidebar-primary-foreground: oklch(0.99 0.005 85);
-  --sidebar-accent: oklch(0.95 0.03 38);
-  --sidebar-accent-foreground: oklch(0.35 0.1 38);
-  --sidebar-border: oklch(0.9 0.012 265);
-  --sidebar-ring: oklch(0.52 0.19 38);
-  --hover-overlay: oklch(0.52 0.19 38 / 8%);
-  --surface-glow: oklch(0.52 0.19 38 / 12%);
+  --border: var(--chatcn-border);
+  --input: var(--chatcn-border);
+  --ring: var(--chatcn-fg-faint);
+  --chart-1: var(--chatcn-chart-1);
+  --chart-2: var(--chatcn-chart-2);
+  --chart-3: var(--chatcn-chart-3);
+  --chart-4: var(--chatcn-chart-4);
+  --chart-5: var(--chatcn-chart-5);
+  --sidebar: var(--chatcn-bg-subtle);
+  --sidebar-foreground: var(--chatcn-fg);
+  --sidebar-primary: var(--chatcn-primary);
+  --sidebar-primary-foreground: var(--chatcn-primary-fg);
+  --sidebar-accent: var(--chatcn-fill-hover);
+  --sidebar-accent-foreground: var(--chatcn-fg);
+  --sidebar-border: var(--chatcn-border);
+  --sidebar-ring: var(--chatcn-fg-faint);
+  --hover-overlay: var(--chatcn-alpha-200);
+  --surface-glow: transparent;
   --chatcn-duration-instant: 0ms;
   --chatcn-duration-press: 100ms;
   --chatcn-duration-tooltip: 125ms;
@@ -462,39 +467,6 @@
 }
 
 .dark {
-  --background: oklch(0.14 0.04 265);
-  --foreground: oklch(0.96 0.01 85);
-  --card: oklch(0.18 0.035 265);
-  --card-foreground: oklch(0.96 0.01 85);
-  --popover: oklch(0.2 0.035 265);
-  --popover-foreground: oklch(0.96 0.01 85);
-  --primary: oklch(0.72 0.17 42);
-  --primary-foreground: oklch(0.16 0.04 265);
-  --secondary: oklch(0.24 0.03 265);
-  --secondary-foreground: oklch(0.94 0.01 85);
-  --muted: oklch(0.24 0.025 265);
-  --muted-foreground: oklch(0.65 0.025 265);
-  --accent: oklch(0.26 0.05 195);
-  --accent-foreground: oklch(0.88 0.06 195);
-  --destructive: oklch(0.62 0.22 25);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.72 0.17 42);
-  --chart-1: oklch(0.62 0.22 25);
-  --chart-2: oklch(0.7 0.18 55);
-  --chart-3: oklch(0.75 0.14 195);
-  --chart-4: oklch(0.6 0.1 265);
-  --chart-5: oklch(0.72 0.17 42);
-  --sidebar: oklch(0.16 0.04 265);
-  --sidebar-foreground: oklch(0.94 0.01 85);
-  --sidebar-primary: oklch(0.72 0.17 42);
-  --sidebar-primary-foreground: oklch(0.16 0.04 265);
-  --sidebar-accent: oklch(0.22 0.05 38);
-  --sidebar-accent-foreground: oklch(0.9 0.06 42);
-  --sidebar-border: oklch(1 0 0 / 9%);
-  --sidebar-ring: oklch(0.72 0.17 42);
-  --hover-overlay: oklch(0.72 0.17 42 / 10%);
-  --surface-glow: oklch(0.72 0.17 42 / 18%);
   --chatcn-bg: oklch(0.145 0 0);
   --chatcn-bg-subtle: oklch(0.178 0 0);
   --chatcn-surface: oklch(0.205 0 0);
@@ -599,36 +571,12 @@
   body {
     @apply bg-background text-foreground antialiased;
     text-rendering: optimizeLegibility;
-    background-image:
-      radial-gradient(
-        ellipse 120% 80% at 50% -30%,
-        var(--surface-glow),
-        transparent 55%
-      ),
-      radial-gradient(
-        ellipse 60% 50% at 100% 0%,
-        oklch(0.55 0.08 195 / 6%),
-        transparent 50%
-      );
-  }
-  .dark body {
-    background-image:
-      radial-gradient(
-        ellipse 100% 70% at 50% -20%,
-        var(--surface-glow),
-        transparent 50%
-      ),
-      radial-gradient(
-        ellipse 50% 40% at 0% 100%,
-        oklch(0.55 0.1 195 / 8%),
-        transparent 45%
-      );
   }
   h1 {
-    @apply text-foreground tracking-tight font-bold text-3xl leading-tight;
+    @apply text-foreground tracking-tight font-semibold text-3xl leading-tight;
   }
   h2 {
-    @apply text-foreground tracking-tight font-bold text-2xl leading-snug;
+    @apply text-foreground tracking-tight font-semibold text-2xl leading-snug;
   }
   h3 {
     @apply text-foreground tracking-tight font-semibold text-xl leading-snug;
@@ -638,6 +586,13 @@
   }
   p {
     @apply leading-relaxed text-sm text-foreground/90;
+  }
+  /* chatcn components style their own text; the app-wide p rule above would
+     otherwise override their sizes and colors (it beats inheritance). */
+  :is([data-slot="reasoning"], [data-slot="model-status"], [data-slot="code-block"]) p {
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
   }
   body {
     @apply font-sans;
@@ -656,13 +611,13 @@
 @layer utilities {
   /* Enterprise Typography */
   .text-title-xl {
-    @apply text-3xl font-bold leading-tight tracking-tight;
+    @apply text-3xl font-semibold leading-tight tracking-tight;
   }
   .text-title-lg {
-    @apply text-2xl font-bold leading-snug tracking-tight;
+    @apply text-2xl font-semibold leading-snug tracking-tight;
   }
   .text-title-md {
-    @apply text-xl font-bold leading-snug tracking-tight;
+    @apply text-xl font-semibold leading-snug tracking-tight;
   }
   .text-title-sm {
     @apply text-lg font-semibold leading-snug tracking-tight;
@@ -687,10 +642,10 @@
     @apply mx-auto w-full max-w-[90rem];
   }
   .surface-card {
-    @apply rounded-xl border border-border bg-card text-card-foreground shadow-sm transition-all duration-200 ease-out hover:border-primary/25 hover:shadow-md hover:shadow-primary/5;
+    @apply rounded-xl border border-border bg-card text-card-foreground shadow-xs;
   }
   .interactive-card {
-    @apply rounded-xl border border-border bg-card shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/8;
+    @apply rounded-xl border border-border bg-card shadow-xs transition-[border-color,box-shadow] duration-150 ease-out hover:border-chatcn-border-hover hover:shadow-chatcn-sm-hover;
   }
 
   .finding-detail-inline,
@@ -738,10 +693,10 @@
     @apply flex gap-x-3 rounded-lg border-l-2 py-2.5 pl-3 pr-2 text-sm font-medium transition-all duration-200 ease-out;
   }
   .nav-link-active {
-    @apply border-primary bg-primary/12 text-primary shadow-sm shadow-primary/10;
+    @apply border-transparent bg-sidebar-accent text-sidebar-accent-foreground;
   }
   .nav-link-inactive {
-    @apply border-transparent text-muted-foreground hover:border-primary/40 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-sm;
+    @apply border-transparent text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground;
   }
   .text-label {
     @apply text-sm font-medium text-foreground;

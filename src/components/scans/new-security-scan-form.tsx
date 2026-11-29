@@ -563,8 +563,8 @@ export function NewSecurityScanForm({
                   }}
                 />
                 {file ? (
-                  <div className="flex items-center gap-3 rounded-lg border border-indigo-200 bg-indigo-50/60 p-3 dark:border-indigo-900/60 dark:bg-indigo-950/30">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-600 dark:bg-indigo-900/50 dark:text-indigo-300">
+                  <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/60 p-3 dark:border-border/60 dark:bg-muted/30">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent text-foreground dark:bg-muted/50">
                       <FileArchive className="h-5 w-5" aria-hidden />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -609,16 +609,16 @@ export function NewSecurityScanForm({
                     className={cn(
                       "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors",
                       dragOver
-                        ? "border-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/30"
-                        : "border-border bg-background hover:border-indigo-300 hover:bg-muted/40",
+                        ? "border-border bg-muted/70 dark:bg-muted/30"
+                        : "border-border bg-background hover:border-chatcn-border-hover hover:bg-muted/40",
                       showSourceError() && "border-destructive/60",
                     )}
                   >
-                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-300">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-muted text-foreground dark:bg-muted/50">
                       <Upload className="h-5 w-5" aria-hidden />
                     </div>
                     <p className="text-sm font-medium text-foreground">
-                      Drop a file here, or <span className="text-indigo-600 underline-offset-2 hover:underline dark:text-indigo-400">browse</span>
+                      Drop a file here, or <span className="text-foreground underline-offset-2 hover:underline">browse</span>
                     </p>
                     <p className="text-xs text-muted-foreground">Up to {maxUploadMb()} MB</p>
                   </label>
@@ -645,7 +645,7 @@ export function NewSecurityScanForm({
                 </div>
                 {uploadIsBinary && (
                   <div className="flex items-start gap-2 rounded-md border border-border bg-muted/40 p-2.5">
-                    <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden />
+                    <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-foreground" aria-hidden />
                     <p className="text-xs leading-snug text-muted-foreground">
                       When the agent deep scan is enabled on this instance, this binary is reviewed by
                       glm-5.3 in an E2B cloud sandbox — it installs the right decompiler, decompiles and

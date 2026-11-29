@@ -199,7 +199,7 @@ export default function ProjectsPage() {
 
       {isLoading ? (
         <div className="flex items-center justify-center gap-2 py-20 text-slate-500">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
           <span className="text-sm">Loading repositories…</span>
         </div>
       ) : typedProjects.length === 0 ? (
@@ -215,7 +215,7 @@ export default function ProjectsPage() {
                 : "Start a scan to add your first repository."}
             </p>
             {!searchInput && source === "all" ? (
-              <Button className="bg-indigo-600 text-white hover:bg-indigo-700" asChild>
+              <Button className="bg-primary text-primary-foreground hover:bg-primary/90" asChild>
                 <Link href="/projects/new">Add repository</Link>
               </Button>
             ) : null}
@@ -316,14 +316,14 @@ function ProjectCard({
     : `/projects/${project.id}`;
 
   return (
-    <div className="flex items-center gap-6 px-6 py-4 transition-colors hover:bg-indigo-50/50 dark:hover:bg-indigo-950/20">
+    <div className="flex items-center gap-6 px-6 py-4 transition-colors hover:bg-muted/50 dark:hover:bg-muted/20">
       <div className="w-11 shrink-0">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:ring-indigo-800">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-foreground ring-1 ring-border dark:bg-muted/40">
           <Icon className="h-4 w-4" aria-hidden />
         </div>
       </div>
       <div className="flex-1 min-w-0">
-        <Link href={primaryHref} className="truncate text-sm font-semibold text-slate-900 hover:text-indigo-600 dark:text-slate-100 dark:hover:text-indigo-400">
+        <Link href={primaryHref} className="truncate text-sm font-semibold text-slate-900 hover:text-foreground dark:text-slate-100 dark:hover:text-foreground">
           {project.name}
         </Link>
         <p className="truncate text-xs text-slate-500 dark:text-slate-400">{card.sourceLabel}</p>
@@ -370,7 +370,7 @@ function ProjectCard({
         </span>
       </div>
       <div className="relative z-10 flex shrink-0 items-center gap-1 pointer-events-auto">
-        <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-indigo-600" asChild>
+        <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-foreground" asChild>
           <Link href={`/projects/${project.id}`} aria-label="Open repository">
             <ExternalLink className="h-4 w-4" />
           </Link>

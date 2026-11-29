@@ -299,7 +299,7 @@ export default function SigningSettingsPage() {
                   key={m.id}
                   className={`cursor-pointer rounded-md border p-3 text-sm transition-colors ${
                     mode === m.id
-                      ? "border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/30"
+                      ? "border-foreground/40 bg-muted/60"
                       : "hover:bg-muted/50"
                   }`}
                 >

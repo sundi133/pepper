@@ -93,6 +93,7 @@ import {
   scanModelsUsed,
 } from "@/lib/scan-progress";
 import { CustomReportDialog } from "@/components/scans/custom-report-dialog";
+import { Reasoning } from "@/@ui/chatcn/reasoning";
 import { CompiledCodeSummary } from "@/components/scans/compiled-code-summary";
 import { AgentScanSummary } from "@/components/scans/agent-scan-summary";
 
@@ -955,21 +956,19 @@ export default function ScanDetailPage() {
                       the scan&apos;s AI report.
                     </p>
                     {Object.entries(tails).map(([name, text]) => (
-                      <div key={name} className="space-y-1">
-                        <div className="text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                          {name}
-                        </div>
-                        <pre
-                          // Keep the newest line in view: scroll to the bottom on
-                          // each update so the reader always sees current thinking.
-                          ref={(el) => {
-                            if (el) el.scrollTop = el.scrollHeight;
-                          }}
-                          className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-md bg-slate-50 p-2 font-mono text-[11px] leading-relaxed text-slate-600 dark:bg-slate-900 dark:text-slate-300"
-                        >
-                          {text}
-                        </pre>
-                      </div>
+                      // Open by default (the feed was always visible) and kept
+                      // scrolled to the newest line, as before. The scanner name
+                      // replaces the elapsed-time label, which would be wrong
+                      // for a page opened mid-scan or after it finished.
+                      <Reasoning
+                        key={name}
+                        text={text}
+                        state={isActive ? "streaming" : "done"}
+                        label={name}
+                        defaultOpen
+                        stickToBottom
+                        className="break-words"
+                      />
                     ))}
                   </div>
                 );

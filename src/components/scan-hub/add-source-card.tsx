@@ -71,9 +71,9 @@ export function AddSourceCard({
 
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
-      <div className="border-b border-slate-100 bg-gradient-to-r from-indigo-50/80 to-white px-6 py-5 dark:border-slate-800 dark:from-indigo-950/20 dark:to-slate-950">
+      <div className="border-b border-slate-100 bg-card px-6 py-5 dark:border-slate-800">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-blue-600 text-white shadow-sm">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
             <UploadCloud className="h-5 w-5" />
           </div>
           <div>
@@ -99,8 +99,8 @@ export function AddSourceCard({
                 className={cn(
                   "flex flex-col items-center gap-1.5 rounded-lg border px-3 py-3 text-sm transition-all",
                   active
-                    ? "border-indigo-200 bg-indigo-50 text-indigo-700 shadow-sm dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400",
+                    ? "border-border bg-muted text-foreground shadow-sm dark:bg-muted/40"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-chatcn-border-hover hover:bg-muted/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400",
                 )}
               >
                 {opt.icon}
@@ -254,7 +254,7 @@ function IntegrationPanel({
             className={cn(
               "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
               connected
-                ? "bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300"
+                ? "bg-accent text-foreground dark:bg-muted/40"
                 : "bg-slate-100 text-slate-400 dark:bg-slate-800",
             )}
           >
@@ -271,7 +271,7 @@ function IntegrationPanel({
             <>
               <Button
                 size="sm"
-                className="gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white"
+                className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground"
                 onClick={onImport}
                 disabled={importDisabled}
               >
@@ -299,7 +299,7 @@ function IntegrationPanel({
               )}
             </>
           ) : (
-            <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white" onClick={onConnect} disabled={connectDisabled}>
+            <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground" onClick={onConnect} disabled={connectDisabled}>
               Connect
             </Button>
           )}

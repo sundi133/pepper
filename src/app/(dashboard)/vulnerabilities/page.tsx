@@ -132,8 +132,8 @@ export default function VulnerabilitiesPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 dark:bg-indigo-900/40">
-          <ShieldAlert className="h-5 w-5 text-indigo-700 dark:text-indigo-300" aria-hidden />
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent dark:bg-muted/40">
+          <ShieldAlert className="h-5 w-5 text-foreground" aria-hidden />
         </div>
         <div>
           <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
@@ -154,7 +154,7 @@ export default function VulnerabilitiesPage() {
             className={cn(
               "rounded-xl border bg-white px-4 py-3 text-left shadow-sm transition-colors dark:bg-slate-950",
               severity === c.key
-                ? "border-indigo-400 ring-1 ring-indigo-300 dark:border-indigo-600"
+                ? "border-foreground/40 ring-1 ring-foreground/15"
                 : "border-slate-200 hover:border-slate-300 dark:border-slate-800",
             )}
           >
@@ -268,7 +268,7 @@ export default function VulnerabilitiesPage() {
                     <Link
                       href={`/scans/${f.scanId}`}
                       onClick={(e) => e.stopPropagation()}
-                      className="flex min-w-0 items-center gap-1 truncate text-sm text-indigo-600 hover:underline dark:text-indigo-400"
+                      className="flex min-w-0 items-center gap-1 truncate text-sm text-foreground hover:underline"
                     >
                       <FolderOpen className="h-3.5 w-3.5 shrink-0" aria-hidden />
                       <span className="truncate">{f.projectName}</span>

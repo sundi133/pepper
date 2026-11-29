@@ -395,7 +395,7 @@ export default function ScanDetailPage() {
           ]}
         />
         <div className="flex items-center justify-center gap-2 py-20 text-slate-500">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
           <span className="text-sm">Loading scan...</span>
         </div>
       </div>
@@ -675,7 +675,7 @@ export default function ScanDetailPage() {
             {isPaused && (
               <Button
                 variant="ghost"
-                className="h-8 gap-1 px-2 text-xs text-slate-500 hover:text-indigo-600"
+                className="h-8 gap-1 px-2 text-xs text-slate-500 hover:text-foreground"
                 onClick={() =>
                   window.open(`/api/scans/${scanId}/findings/export?format=pdf&pause=true`, "_blank")
                 }
@@ -705,7 +705,7 @@ export default function ScanDetailPage() {
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="ghost"
-                      className="h-8 gap-1 px-2 text-xs text-slate-500 hover:text-indigo-600"
+                      className="h-8 gap-1 px-2 text-xs text-slate-500 hover:text-foreground"
                     >
                       <FileDown className="h-3.5 w-3.5" />
                       Export
@@ -744,7 +744,7 @@ export default function ScanDetailPage() {
                       </DropdownMenuCheckboxItem>
                     ))}
                     <DropdownMenuItem
-                      className="cursor-pointer text-indigo-600"
+                      className="cursor-pointer text-foreground"
                       disabled={exportSections.length === 0}
                       onClick={() => openPdfExport(exportSections)}
                     >
@@ -860,25 +860,25 @@ export default function ScanDetailPage() {
 
       {/* Progress bar for active scans */}
       {isActive && (
-        <div className="overflow-hidden rounded-xl border border-indigo-200 bg-gradient-to-r from-indigo-50/80 to-white shadow-sm dark:border-indigo-900/50 dark:from-indigo-950/30 dark:to-slate-950">
+        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm dark:border-border/50">
           <div className="px-5 py-5 sm:px-6">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-100 dark:bg-indigo-900/40">
-                    <div className="h-3 w-3 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent dark:border-indigo-400" />
+                  <div className="flex h-6 w-6 items-center justify-center rounded-md bg-accent dark:bg-muted/40">
+                    <div className="h-3 w-3 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
                   </div>
                   <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {isPaused ? "Scan paused" : "Scanning..."}
                   </span>
                 </div>
-                <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                <span className="text-xs font-medium text-foreground">
                   {etaInfo?.etaText}
                 </span>
               </div>
               <Progress
                 value={computeScanProgress(scan.scannerProgress, scan.status)}
-                className="h-2 [&>div]:bg-gradient-to-r [&>div]:from-indigo-500 [&>div]:to-blue-500"
+                className="h-2 [&>div]:bg-primary"
               />
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                 {etaInfo?.elapsedText && (
@@ -918,7 +918,7 @@ export default function ScanDetailPage() {
                           "gap-1.5 text-xs font-medium",
                           info.status === "DONE"
                             ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300"
-                            : "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300",
+                            : "bg-accent text-foreground dark:bg-muted/30",
                         )}
                       >
                         {info.status === "DONE" ? (
@@ -944,12 +944,12 @@ export default function ScanDetailPage() {
                 );
                 if (!tails) return null;
                 return (
-                  <div className="mt-1 space-y-2 rounded-lg border border-indigo-200/70 bg-white/70 p-3 dark:border-indigo-900/50 dark:bg-slate-950/40">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-                      <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                  <div className="mt-1 space-y-2 rounded-xl border border-border bg-card p-3 shadow-xs">
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+                      <Sparkles className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
                       Model thinking
                     </div>
-                    <p className="text-[11px] leading-snug text-slate-400 dark:text-slate-500">
+                    <p className="text-[11px] leading-snug text-muted-foreground">
                       The latest thought is at the bottom (it streams like a log).
                       Each AI scanner reviews files in parallel, so the text can
                       jump between files; the clean, per-finding reasoning is in
@@ -1053,7 +1053,7 @@ export default function ScanDetailPage() {
                   <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50">
                     Findings
                   </h2>
-                  <span className="inline-flex items-center rounded-md bg-indigo-50 px-2.5 py-0.5 text-sm font-semibold text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300">
+                  <span className="inline-flex items-center rounded-md bg-muted px-2.5 py-0.5 text-sm font-semibold text-foreground dark:bg-muted/40">
                     {visibleFindingCount}
                   </span>
                   {scan.status === "COMPLETED" && (scan as { newFindingCount?: number }).newFindingCount ? (
@@ -1063,8 +1063,8 @@ export default function ScanDetailPage() {
                       className={cn(
                         "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold transition-colors",
                         newOnlyFilter
-                          ? "bg-indigo-600 text-white"
-                          : "border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/30 dark:text-indigo-300",
+                          ? "bg-primary text-primary-foreground"
+                          : "border border-border bg-muted text-foreground hover:bg-accent dark:bg-muted/30",
                       )}
                     >
                       {(scan as { newFindingCount?: number }).newFindingCount} new
@@ -1082,7 +1082,7 @@ export default function ScanDetailPage() {
                         setSeverityFilter("all");
                         setNewOnlyFilter(false);
                       }}
-                      className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                      className="text-xs font-medium text-foreground hover:underline"
                     >
                       Clear filters
                     </button>
@@ -1122,7 +1122,7 @@ export default function ScanDetailPage() {
                           <TabsTrigger
                             key={id}
                             value={id}
-                            className="rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium data-[state=active]:border-indigo-200 data-[state=active]:bg-indigo-50 data-[state=active]:text-indigo-700 dark:data-[state=active]:border-indigo-800 dark:data-[state=active]:bg-indigo-950/30 dark:data-[state=active]:text-indigo-300"
+                            className="rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium data-[state=active]:border-border data-[state=active]:bg-muted data-[state=active]:text-foreground dark:data-[state=active]:border-border dark:data-[state=active]:bg-muted/30 dark:data-[state=active]:text-foreground"
                           >
                             {title}
                             {/* Always the scan-wide total for this category.
@@ -1462,7 +1462,7 @@ function FormatChip({ format, onSelect }: { format: ReportFormat; onSelect: () =
   return (
     <DropdownMenuItem
       onSelect={onSelect}
-      className="h-7 gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-0 text-xs font-medium text-slate-700 shadow-xs data-[highlighted]:border-indigo-300 data-[highlighted]:bg-indigo-50 data-[highlighted]:text-indigo-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:data-[highlighted]:border-indigo-700 dark:data-[highlighted]:bg-indigo-950/60 dark:data-[highlighted]:text-indigo-300"
+      className="h-7 gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-0 text-xs font-medium text-slate-700 shadow-xs data-[highlighted]:border-border data-[highlighted]:bg-muted data-[highlighted]:text-foreground dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:data-[highlighted]:border-border dark:data-[highlighted]:bg-muted/60 dark:data-[highlighted]:text-foreground"
     >
       <Icon className="size-3.5" />
       {label}
@@ -1526,7 +1526,7 @@ function ReportsMenu({
       audience: "For engineers",
       description: "Full technical findings with repro steps, impact and fixes.",
       icon: Code2,
-      tone: "bg-indigo-50 text-indigo-600 ring-indigo-100 dark:bg-indigo-950/50 dark:text-indigo-400 dark:ring-indigo-900",
+      tone: "bg-muted text-foreground ring-border dark:bg-muted/50",
       formats: ["pdf", "html", "csv"],
       url: (fmt) => `/api/scans/${scanId}/findings/export?format=${fmt}`,
     },
@@ -1547,7 +1547,7 @@ function ReportsMenu({
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          className="group h-8 gap-1.5 border-slate-300 px-2.5 text-xs text-slate-600 data-[state=open]:border-indigo-300 data-[state=open]:bg-indigo-50 data-[state=open]:text-indigo-700 dark:border-slate-700 dark:text-slate-400 dark:data-[state=open]:border-indigo-800 dark:data-[state=open]:bg-indigo-950/50 dark:data-[state=open]:text-indigo-300"
+          className="group h-8 gap-1.5 border-slate-300 px-2.5 text-xs text-slate-600 data-[state=open]:border-border data-[state=open]:bg-muted data-[state=open]:text-foreground dark:border-slate-700 dark:text-slate-400 dark:data-[state=open]:border-border dark:data-[state=open]:bg-muted/50 dark:data-[state=open]:text-foreground"
         >
           <Download className="h-3.5 w-3.5" />
           Reports

@@ -134,8 +134,8 @@ export function RepositoryInventory({
       className={cn(
         "rounded-lg border px-3 py-1.5 text-xs font-medium transition-all",
         providerFilter === value
-          ? "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-700/60 dark:bg-indigo-950/30 dark:text-indigo-300"
-          : "border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400",
+          ? "border-border bg-muted text-foreground dark:border-border/60 dark:bg-muted/30"
+          : "border-slate-200 bg-white text-slate-600 hover:border-chatcn-border-hover hover:bg-muted/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400",
       )}
     >
       {label}
@@ -255,7 +255,7 @@ export function RepositoryInventory({
                       <TableCell className="py-3">
                         <Link
                           href={href}
-                          className="font-medium text-slate-900 hover:text-indigo-600 dark:text-slate-100 dark:hover:text-indigo-400"
+                          className="font-medium text-slate-900 hover:text-foreground dark:text-slate-100 dark:hover:text-foreground"
                         >
                           {repo.name}
                         </Link>

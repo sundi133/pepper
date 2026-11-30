@@ -70,9 +70,9 @@ function gradeBadgeClass(grade: Grade | null): string {
     return "border-border/60 bg-muted/40 text-muted-foreground ring-0";
   switch (grade) {
     case "A":
-      return "border-emerald-500/50 bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/20";
+      return "border-chatcn-green/50 bg-chatcn-green/15 text-chatcn-green ring-1 ring-chatcn-green-border/20";
     case "B":
-      return "border-sky-500/50 bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/20";
+      return "border-chatcn-blue/50 bg-chatcn-blue/15 text-chatcn-blue ring-1 ring-chatcn-blue-border/20";
     case "C":
       return "border-amber-500/50 bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/20";
     case "D":
@@ -144,10 +144,10 @@ export default function ProjectsPage() {
       {/* Header */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
         <div className="min-w-0 space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-50">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             Repositories
           </h1>
-          <p className="text-sm text-slate-500 sm:text-base dark:text-slate-400">
+          <p className="text-sm text-muted-foreground sm:text-base">
             Security posture of each repository, from its latest scan
           </p>
         </div>
@@ -160,7 +160,7 @@ export default function ProjectsPage() {
             placeholder="Search repositories…"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="h-10 border-slate-300 bg-white pr-3 dark:border-slate-600 dark:bg-slate-950"
+            className="h-10 border-border bg-card pr-3"
             aria-label="Search repositories"
           />
         </div>
@@ -171,7 +171,7 @@ export default function ProjectsPage() {
               setSource(v as ProjectListFilters["source"])
             }
           >
-            <SelectTrigger className="h-10 w-full border-slate-300 bg-white sm:w-[140px] dark:border-slate-600 dark:bg-slate-950">
+            <SelectTrigger className="h-10 w-full border-border bg-card sm:w-[140px]">
               <SelectValue placeholder="All types" />
             </SelectTrigger>
             <SelectContent>
@@ -184,7 +184,7 @@ export default function ProjectsPage() {
             value={sort}
             onValueChange={(v) => setSort(v as ProjectListFilters["sort"])}
           >
-            <SelectTrigger className="h-10 w-full border-slate-300 bg-white sm:w-[160px] dark:border-slate-600 dark:bg-slate-950">
+            <SelectTrigger className="h-10 w-full border-border bg-card sm:w-[160px]">
               <SelectValue placeholder="Sort" />
             </SelectTrigger>
             <SelectContent>
@@ -198,18 +198,18 @@ export default function ProjectsPage() {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center gap-2 py-20 text-slate-500">
+        <div className="flex items-center justify-center gap-2 py-20 text-muted-foreground">
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
           <span className="text-sm">Loading repositories…</span>
         </div>
       ) : typedProjects.length === 0 ? (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
+        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
           <div className="flex flex-col items-center justify-center py-16">
-            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-muted text-muted-foreground">
               <FolderOpen className="h-7 w-7" />
             </div>
-            <h3 className="mt-4 text-base font-semibold text-slate-900 dark:text-slate-50">No repositories</h3>
-            <p className="mt-1 mb-6 max-w-sm text-center text-sm text-slate-500 dark:text-slate-400">
+            <h3 className="mt-4 text-base font-semibold text-foreground">No repositories</h3>
+            <p className="mt-1 mb-6 max-w-sm text-center text-sm text-muted-foreground">
               {searchInput || source !== "all"
                 ? "No repositories match your filters. Try adjusting search or type."
                 : "Start a scan to add your first repository."}
@@ -222,8 +222,8 @@ export default function ProjectsPage() {
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
-          <div className="hidden border-b border-slate-100 bg-slate-50/80 px-6 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-900/50 md:flex md:items-center">
+        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+          <div className="hidden border-b border-border bg-chatcn-bg-subtle/80 px-6 py-3 text-xs font-semibold text-muted-foreground md:flex md:items-center">
             <div className="w-11" />
             <div className="flex-1 min-w-0">Repository</div>
             <div className="w-[180px] shrink-0 text-center">Vulnerabilities</div>
@@ -236,8 +236,8 @@ export default function ProjectsPage() {
               <li
                 key={project.id}
                 className={cn(
-                  "border-b border-slate-100 last:border-b-0 dark:border-slate-800",
-                  i % 2 === 0 ? "bg-white dark:bg-slate-950" : "bg-slate-50/50 dark:bg-slate-900/30",
+                  "border-b border-border last:border-b-0",
+                  i % 2 === 0 ? "bg-card" : "bg-chatcn-bg-subtle/50",
                 )}
               >
                 <ProjectCard
@@ -323,10 +323,10 @@ function ProjectCard({
         </div>
       </div>
       <div className="flex-1 min-w-0">
-        <Link href={primaryHref} className="truncate text-sm font-semibold text-slate-900 hover:text-foreground dark:text-slate-100 dark:hover:text-foreground">
+        <Link href={primaryHref} className="truncate text-sm font-semibold text-foreground hover:text-foreground">
           {project.name}
         </Link>
-        <p className="truncate text-xs text-slate-500 dark:text-slate-400">{card.sourceLabel}</p>
+        <p className="truncate text-xs text-muted-foreground">{card.sourceLabel}</p>
       </div>
       <div className="hidden w-[180px] shrink-0 md:flex md:items-center md:justify-center md:gap-1.5">
         {hasVulns ? (
@@ -347,13 +347,13 @@ function ProjectCard({
               </span>
             )}
             {card.lowCount > 0 && (
-              <span className="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-bold tabular-nums text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300">
+              <span className="inline-flex items-center rounded-md border border-chatcn-green-border bg-chatcn-green-bg px-2 py-0.5 text-xs font-bold tabular-nums text-chatcn-green">
                 {card.lowCount}L
               </span>
             )}
           </>
         ) : (
-          <span className="text-xs text-slate-400">None</span>
+          <span className="text-xs text-muted-foreground">None</span>
         )}
       </div>
       <div className="hidden w-[60px] shrink-0 md:flex md:items-center md:justify-center">
@@ -365,12 +365,12 @@ function ProjectCard({
         </span>
       </div>
       <div className="hidden w-[110px] shrink-0 md:block">
-        <span className="text-sm text-slate-500 dark:text-slate-400">
+        <span className="text-sm text-muted-foreground">
           {formatRelative(card.lastScanAt)}
         </span>
       </div>
       <div className="relative z-10 flex shrink-0 items-center gap-1 pointer-events-auto">
-        <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-foreground" asChild>
+        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground" asChild>
           <Link href={`/projects/${project.id}`} aria-label="Open repository">
             <ExternalLink className="h-4 w-4" />
           </Link>
@@ -378,7 +378,7 @@ function ProjectCard({
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 text-slate-400 hover:text-red-600"
+          className="h-8 w-8 text-muted-foreground hover:text-red-600"
           disabled={deleting}
           onClick={onDelete}
           aria-label="Delete repository"

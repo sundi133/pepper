@@ -121,7 +121,7 @@ function Delta({ from, to, size = "sm" }: { from: number; to: number; size?: "sm
   const better = d < 0;
   return (
     <span
-      className={`inline-flex items-center gap-0.5 ${cls} font-medium ${better ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}
+      className={`inline-flex items-center gap-0.5 ${cls} font-medium ${better ? "text-chatcn-green" : "text-red-600 dark:text-red-400"}`}
     >
       {better ? <ArrowDownRight className="h-3.5 w-3.5" aria-hidden /> : <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />}
       {Math.abs(d)} {better ? "fewer" : "more"}

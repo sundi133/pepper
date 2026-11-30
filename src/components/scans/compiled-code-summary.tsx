@@ -51,24 +51,24 @@ export function CompiledCodeSummary({ scannerProgress }: { scannerProgress: unkn
   if (artifacts.length === 0 && notes.length === 0) return null;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-violet-200 bg-gradient-to-br from-violet-50/70 to-white shadow-sm dark:border-violet-900/40 dark:from-violet-950/20 dark:to-slate-950">
+    <div className="overflow-hidden rounded-xl border border-chatcn-purple-border bg-card shadow-xs">
       <div className="flex items-start gap-3 px-5 py-4 sm:px-6">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 dark:bg-violet-900/40">
-          <Binary className="h-4 w-4 text-violet-700 dark:text-violet-300" aria-hidden />
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-chatcn-purple-bg">
+          <Binary className="h-4 w-4 text-chatcn-purple" aria-hidden />
         </div>
         <div className="min-w-0 space-y-2 text-sm">
-          <p className="font-semibold text-slate-900 dark:text-slate-100">
+          <p className="font-semibold text-foreground">
             Compiled code: {record.decompiled ?? artifacts.length} artifact
             {(record.decompiled ?? artifacts.length) === 1 ? "" : "s"} decompiled,{" "}
             {record.filesAdded ?? 0} file{record.filesAdded === 1 ? "" : "s"} scanned
           </p>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+          <p className="text-xs text-muted-foreground">
             Findings in decompiled code show as <code className="rounded bg-muted px-1">artifact!/file</code>;
             their line numbers refer to the decompiled source.
             {record.truncated ? " Some decompiled output was not scanned (output limit reached)." : ""}
           </p>
           {artifacts.length > 0 && (
-            <ul className="space-y-0.5 text-xs text-slate-700 dark:text-slate-300">
+            <ul className="space-y-0.5 text-xs text-foreground">
               {artifacts.map((a) => (
                 <li key={a.artifact} className="break-all">
                   <code>{a.artifact}</code> — {a.files ?? 0} files
@@ -89,7 +89,7 @@ export function CompiledCodeSummary({ scannerProgress }: { scannerProgress: unkn
             </ul>
           )}
           {dependencySkips > 0 && (
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-muted-foreground">
               {dependencySkips} artifact{dependencySkips === 1 ? "" : "s"} in dependency folders skipped (covered by SCA).
             </p>
           )}

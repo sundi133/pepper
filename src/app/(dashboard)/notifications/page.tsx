@@ -60,7 +60,7 @@ type Tone = "critical" | "warning" | "success" | "neutral";
 const TONE_CLASS: Record<Tone, string> = {
   critical: "bg-red-500/10 text-red-600 ring-red-500/25 dark:text-red-400",
   warning: "bg-amber-500/10 text-amber-600 ring-amber-500/25 dark:text-amber-400",
-  success: "bg-emerald-500/10 text-emerald-600 ring-emerald-500/25 dark:text-emerald-400",
+  success: "bg-chatcn-green/10 text-chatcn-green ring-chatcn-green-border/25",
   neutral: "bg-muted text-muted-foreground ring-border",
 };
 
@@ -316,7 +316,7 @@ export default function NotificationsPage() {
           return (
             <li key={n.id} className="border-t border-border/40 first:border-t-0">
               {showGroup && (
-                <div className="bg-muted/30 px-4 py-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground sm:px-5">
+                <div className="bg-muted/30 px-4 py-1.5 text-xs font-medium text-muted-foreground sm:px-5">
                   {group}
                 </div>
               )}

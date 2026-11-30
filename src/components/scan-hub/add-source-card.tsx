@@ -42,7 +42,7 @@ type AddSourceCardProps = {
 };
 
 const SOURCE_OPTIONS: Array<{ id: SourcePill; label: string; icon: React.ReactNode; description: string }> = [
-  { id: "github", label: "GitHub", icon: <GithubLogo className="h-6 w-6 text-slate-900 dark:text-slate-100" />, description: "Import from GitHub" },
+  { id: "github", label: "GitHub", icon: <GithubLogo className="h-6 w-6 text-foreground" />, description: "Import from GitHub" },
   { id: "bitbucket", label: "Bitbucket", icon: <BitbucketLogo className="h-6 w-6" />, description: "Import from Bitbucket" },
   { id: "azure", label: "Azure DevOps", icon: <AzureDevOpsLogo className="h-6 w-6" />, description: "Import from Azure DevOps" },
   { id: "svn", label: "SVN", icon: <SubversionLogo className="h-6 w-6" />, description: "Scan an SVN repository" },
@@ -70,17 +70,17 @@ export function AddSourceCard({
     activePill === "azure";
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
-      <div className="border-b border-slate-100 bg-card px-6 py-5 dark:border-slate-800">
+    <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+      <div className="border-b border-border bg-card px-6 py-5">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
             <UploadCloud className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+            <h2 className="text-base font-semibold text-foreground">
               New Scan
             </h2>
-            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-sm text-muted-foreground">
               Choose a source to scan
             </p>
           </div>
@@ -100,7 +100,7 @@ export function AddSourceCard({
                   "flex flex-col items-center gap-1.5 rounded-lg border px-3 py-3 text-sm transition-all",
                   active
                     ? "border-border bg-muted text-foreground shadow-sm dark:bg-muted/40"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-chatcn-border-hover hover:bg-muted/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400",
+                    : "border-border bg-card text-muted-foreground hover:border-chatcn-border-hover hover:bg-muted/50",
                 )}
               >
                 {opt.icon}
@@ -112,7 +112,7 @@ export function AddSourceCard({
 
         <ScanTypeSelector value={scanType} modules={scanModules} onChange={onScanTypeChange} />
 
-        <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50/50 p-5 dark:border-slate-700 dark:bg-slate-900/50">
+        <div className="mt-5 rounded-lg border border-border bg-chatcn-bg-subtle/50 p-5">
           {isIntegration && activePill === "github" && (
             <IntegrationPanel
               connected={hub.status?.connected}
@@ -171,7 +171,7 @@ export function AddSourceCard({
           )}
 
           {isIntegration && (
-            <p className="mt-3 text-xs text-slate-400">
+            <p className="mt-3 text-xs text-muted-foreground">
               Browse & import queues a scan with the scanners selected above.
             </p>
           )}
@@ -255,7 +255,7 @@ function IntegrationPanel({
               "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
               connected
                 ? "bg-accent text-foreground dark:bg-muted/40"
-                : "bg-slate-100 text-slate-400 dark:bg-slate-800",
+                : "bg-muted text-muted-foreground",
             )}
           >
             {connected ? (
@@ -264,7 +264,7 @@ function IntegrationPanel({
               <AlertCircle className="h-4 w-4" />
             )}
           </div>
-          <p className="text-sm text-slate-600 dark:text-slate-400">{connectedLabel}</p>
+          <p className="text-sm text-muted-foreground">{connectedLabel}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {connected ? (
@@ -282,7 +282,7 @@ function IntegrationPanel({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="gap-1.5 border-slate-300"
+                  className="gap-1.5 border-border"
                   disabled={disconnecting}
                   onClick={onDisconnect}
                 >
@@ -291,7 +291,7 @@ function IntegrationPanel({
                 </Button>
               )}
               {settingsLink && (
-                <Button variant="outline" size="sm" asChild className="border-slate-300">
+                <Button variant="outline" size="sm" asChild className="border-border">
                   <Link href="/settings/integrations">
                     <Settings className="h-3.5 w-3.5" />
                   </Link>

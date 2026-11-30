@@ -161,7 +161,7 @@ export function ScanTriageChat({ scanId }: { scanId: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full bg-teal-600 px-4 py-3 text-sm font-medium text-white shadow-lg shadow-teal-600/30 transition-all hover:bg-teal-700 hover:shadow-xl hover:shadow-teal-600/40"
+        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-medium text-primary-foreground shadow-lg transition-colors hover:bg-primary/90"
         aria-label="Open AI triage chat"
       >
         <MessageSquare className="h-4 w-4" />
@@ -169,7 +169,7 @@ export function ScanTriageChat({ scanId }: { scanId: string }) {
         {messages.length > 0 && (
           <Badge
             variant="secondary"
-            className="ml-1 h-5 min-w-[20px] rounded-full bg-white/20 px-1 text-[10px] text-white"
+            className="ml-1 h-5 min-w-[20px] rounded-full border-transparent bg-primary-foreground/20 px-1 text-[10px] text-primary-foreground"
           >
             {messages.filter((m) => m.role === "assistant").length}
           </Badge>
@@ -180,20 +180,20 @@ export function ScanTriageChat({ scanId }: { scanId: string }) {
 
   // ── Open state: chat panel ───────────────────────────────────────────────
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex w-[min(420px,calc(100vw-3rem))] flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+    <div className="fixed bottom-6 right-6 z-50 flex w-[min(420px,calc(100vw-3rem))] flex-col rounded-2xl border border-border bg-card shadow-2xl">
       {/* Header */}
-      <div className="flex items-center justify-between rounded-t-2xl border-b border-slate-100 bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-3 dark:border-slate-800">
+      <div className="flex items-center justify-between rounded-t-2xl border-b border-border px-4 py-3">
         <div className="flex items-center gap-2">
-          <Bot className="h-4 w-4 text-white" />
-          <span className="text-sm font-semibold text-white">AI Triage</span>
-          <span className="text-[11px] text-teal-100">· Ask about these findings</span>
+          <Bot className="h-4 w-4 text-muted-foreground" />
+          <span className="text-sm font-medium text-foreground">AI triage</span>
+          <span className="text-[11px] text-muted-foreground">· Ask about these findings</span>
         </div>
         <div className="flex items-center gap-1">
           {messages.length > 0 && (
             <button
               type="button"
               onClick={() => setMessages([])}
-              className="rounded p-1 text-teal-100 hover:bg-white/10 hover:text-white"
+              className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
               title="Clear conversation"
             >
               <ChevronDown className="h-4 w-4" />
@@ -202,7 +202,7 @@ export function ScanTriageChat({ scanId }: { scanId: string }) {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="rounded p-1 text-teal-100 hover:bg-white/10 hover:text-white"
+            className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             aria-label="Close chat"
           >
             <X className="h-4 w-4" />
@@ -223,7 +223,7 @@ export function ScanTriageChat({ scanId }: { scanId: string }) {
                   key={s}
                   type="button"
                   onClick={() => void sendMessage(s)}
-                  className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] text-slate-600 transition-colors hover:border-teal-400 hover:bg-teal-50 hover:text-teal-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
+                  className="rounded-full border border-border bg-chatcn-bg-subtle px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:border-chatcn-teal-border hover:bg-chatcn-teal-bg hover:text-chatcn-teal"
                 >
                   {s}
                 </button>
@@ -243,8 +243,8 @@ export function ScanTriageChat({ scanId }: { scanId: string }) {
                 className={cn(
                   "flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
                   msg.role === "user"
-                    ? "bg-teal-600 text-white"
-                    : "bg-slate-100 text-slate-600 dark:bg-slate-800",
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground",
                 )}
               >
                 {msg.role === "user" ? (
@@ -257,8 +257,8 @@ export function ScanTriageChat({ scanId }: { scanId: string }) {
                 className={cn(
                   "max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-relaxed",
                   msg.role === "user"
-                    ? "rounded-tr-sm bg-teal-600 text-white"
-                    : "rounded-tl-sm bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200",
+                    ? "rounded-tr-sm bg-primary text-primary-foreground"
+                    : "rounded-tl-sm bg-muted text-foreground",
                 )}
               >
                 {msg.content || (
@@ -283,7 +283,7 @@ export function ScanTriageChat({ scanId }: { scanId: string }) {
       </div>
 
       {/* Input */}
-      <div className="border-t border-slate-100 px-3 py-3 dark:border-slate-800">
+      <div className="border-t border-border px-3 py-3">
         <div className="flex items-end gap-2">
           <Textarea
             ref={textareaRef}
@@ -292,12 +292,12 @@ export function ScanTriageChat({ scanId }: { scanId: string }) {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Ask about these findings… (Enter to send)"
-            className="max-h-24 min-h-0 resize-none rounded-xl border-slate-200 bg-slate-50 text-sm dark:border-slate-700 dark:bg-slate-800"
+            className="max-h-24 min-h-0 resize-none rounded-xl border-border bg-chatcn-bg-subtle text-sm"
             disabled={loading}
           />
           <Button
             size="icon"
-            className="h-9 w-9 shrink-0 rounded-xl bg-teal-600 hover:bg-teal-700"
+            className="h-9 w-9 shrink-0 rounded-xl bg-chatcn-teal hover:bg-chatcn-teal"
             disabled={!input.trim() || loading}
             onClick={() => void sendMessage(input)}
             aria-label="Send message"

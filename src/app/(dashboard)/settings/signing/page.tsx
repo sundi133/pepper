@@ -231,7 +231,7 @@ export default function SigningSettingsPage() {
         <CardContent className="space-y-2 pt-6 text-sm">
           <div className="flex items-center gap-2">
             {isActive ? (
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <CheckCircle2 className="h-4 w-4 text-chatcn-green" />
             ) : (
               <AlertTriangle className="h-4 w-4 text-amber-600" />
             )}

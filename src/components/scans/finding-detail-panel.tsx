@@ -51,6 +51,17 @@ import {
   MousePointerClick,
   Binary,
   Loader2,
+  KeyRound,
+  ShieldAlert,
+  Package,
+  BarChart3,
+  Trash2,
+  Search,
+  Link2,
+  Wrench,
+  Server,
+  FileText,
+  ListOrdered,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { requestGeneratedDetails } from "@/lib/finding-details-client";
@@ -117,7 +128,7 @@ function maliciousUrgency(
 
   if (confirmedMalware || severity === "CRITICAL") {
     return {
-      icon: "🔴",
+      dot: "bg-red-500",
       headline: confirmedMalware
         ? "Known malicious package — remove immediately"
         : "Remove immediately",
@@ -132,7 +143,7 @@ function maliciousUrgency(
 
   if (severity === "HIGH") {
     return {
-      icon: "🟠",
+      dot: "bg-orange-500",
       headline: "Review before shipping",
       action:
         "Verify the package and its install scripts, then remove or pin it if you cannot account for the behaviour.",
@@ -143,7 +154,7 @@ function maliciousUrgency(
   }
 
   return {
-    icon: "🟡",
+    dot: "bg-yellow-500",
     headline: "Worth a look, not urgent",
     action:
       "Confirm the package is the one you intended and that its install behaviour is expected. No action needed if it checks out.",
@@ -158,22 +169,22 @@ const FINDING_STATUSES = [
   {
     value: "IN_PROGRESS",
     label: "In Progress",
-    color: "bg-blue-100 text-blue-800",
+    color: "bg-chatcn-blue-bg text-chatcn-blue",
   },
   {
     value: "FALSE_POSITIVE",
     label: "False Positive",
-    color: "bg-gray-100 text-gray-600",
+    color: "bg-muted text-muted-foreground",
   },
   {
     value: "ACCEPTED_RISK",
     label: "Accepted Risk",
-    color: "bg-purple-100 text-purple-800",
+    color: "bg-chatcn-purple-bg text-chatcn-purple",
   },
   {
     value: "RESOLVED",
     label: "Resolved",
-    color: "bg-green-100 text-green-800",
+    color: "bg-chatcn-green-bg text-chatcn-green",
   },
 ] as const;
 
@@ -329,7 +340,7 @@ function SecretFindingReport({ finding, sourceContext }: { finding: Finding; sou
   return (
     <section className="finding-detail-report surface-card min-w-0 max-w-full space-y-5 overflow-hidden p-4">
       {/* Secrets Identified Card */}
-      <ReportBlock title="Secrets Identified" icon={<span className="text-lg">🔐</span>}>
+      <ReportBlock title="Secrets Identified" icon={<KeyRound className="h-3.5 w-3.5" />}>
         <div className="space-y-3">
           <p className="text-sm leading-relaxed text-muted-foreground">
             The following secret value was found exposed in the source code.
@@ -351,7 +362,7 @@ function SecretFindingReport({ finding, sourceContext }: { finding: Finding; sou
                     href={githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-blue-600 hover:underline flex items-center gap-1"
+                    className="text-sm text-chatcn-blue hover:underline flex items-center gap-1"
                   >
                     {finding.filePath}
                     {finding.startLine ? `:${finding.startLine}` : ""}
@@ -368,7 +379,7 @@ function SecretFindingReport({ finding, sourceContext }: { finding: Finding; sou
           </div>
           {finding.snippet && (
             <div className="rounded-lg border border-orange-200 bg-orange-50 p-3">
-              <p className="text-xs font-medium text-orange-900 mb-1">⚠️ Warning</p>
+              <p className="mb-1 flex items-center gap-1 text-xs font-medium text-orange-900"><AlertTriangle className="h-3.5 w-3.5" aria-hidden /> Warning</p>
               <p className="text-xs text-orange-800">
                 This secret was found in source code and may have been committed to version control.
               </p>
@@ -378,7 +389,7 @@ function SecretFindingReport({ finding, sourceContext }: { finding: Finding; sou
       </ReportBlock>
 
       {/* Risk Section */}
-      <ReportBlock title="Risk" icon={<span className="text-lg">🛡️</span>}>
+      <ReportBlock title="Risk" icon={<ShieldAlert className="h-3.5 w-3.5" />}>
         {loadingDetails ? (
           <span className="text-muted-foreground italic text-sm">Generating risk analysis...</span>
         ) : (
@@ -387,7 +398,7 @@ function SecretFindingReport({ finding, sourceContext }: { finding: Finding; sou
       </ReportBlock>
 
       {/* Recommendations Section */}
-      <ReportBlock title="Recommendations" icon={<span className="text-lg">✅</span>}>
+      <ReportBlock title="Recommendations" icon={<CheckCircle2 className="h-3.5 w-3.5" />}>
         <ReportPlainList
           items={generatedRemediation.length > 0 ? generatedRemediation : report.remediation}
         />
@@ -460,7 +471,7 @@ function SastFindingReport({ finding, sourceContext }: { finding: Finding; sourc
                   href={getCweUrl(finding.cweId)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
+                  className="text-chatcn-blue hover:underline inline-flex items-center gap-1"
                 >
                   {finding.cweId} – {finding.title}
                   <ExternalLink className="h-3 w-3" />
@@ -552,14 +563,14 @@ function SastFindingReport({ finding, sourceContext }: { finding: Finding; sourc
               <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
                 {finding.cweId && (
                   <li>
-                    <a href={getCweUrl(finding.cweId)} target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">
+                    <a href={getCweUrl(finding.cweId)} target="_blank" rel="noopener noreferrer" className="text-chatcn-blue hover:underline">
                       {finding.cweId} – {finding.title}
                     </a>
                   </li>
                 )}
                 {finding.cveId && (
                   <li>
-                    <a href={getCveUrl(finding.cveId)} target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">
+                    <a href={getCveUrl(finding.cveId)} target="_blank" rel="noopener noreferrer" className="text-chatcn-blue hover:underline">
                       {finding.cveId}
                     </a>
                   </li>
@@ -623,7 +634,7 @@ function MaliciousPkgFindingReport({ finding, sourceContext }: { finding: Findin
         <div className="space-y-3">
           <div className="surface-card rounded-lg p-3 space-y-2">
             <h3 className="font-semibold text-xs flex items-center gap-2">
-              <span>⚠️</span> Package Details
+              <Package className="h-3.5 w-3.5 text-muted-foreground" aria-hidden /> Package Details
             </h3>
             <div className="space-y-2 text-xs">
               <div>
@@ -638,7 +649,7 @@ function MaliciousPkgFindingReport({ finding, sourceContext }: { finding: Findin
                       href={githubCodeUrl(sourceContext, finding) || "#"}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 hover:underline text-xs flex items-center gap-1 mt-1 break-all"
+                      className="text-chatcn-blue hover:underline text-xs flex items-center gap-1 mt-1 break-all"
                     >
                       {finding.filePath}
                       {finding.startLine && <span className="font-semibold">:{finding.startLine}</span>}
@@ -666,7 +677,7 @@ function MaliciousPkgFindingReport({ finding, sourceContext }: { finding: Findin
         <div className="space-y-3 col-span-2">
           <div className="surface-card rounded-lg p-3">
             <h3 className="font-semibold text-xs flex items-center gap-2 mb-2">
-              <span>🚨</span> What's the Threat?
+              <Siren className="h-3.5 w-3.5 text-muted-foreground" aria-hidden /> What's the Threat?
             </h3>
             <div className="space-y-2 text-xs">
               {vulnData?.description ? (
@@ -695,7 +706,7 @@ function MaliciousPkgFindingReport({ finding, sourceContext }: { finding: Findin
           {finding.snippet && (
             <div className="surface-card rounded-lg p-3">
               <h3 className="font-semibold text-xs flex items-center gap-2 mb-2">
-                <span>📋</span> Detection Evidence
+                <FileSearch className="h-3.5 w-3.5 text-muted-foreground" aria-hidden /> Detection Evidence
               </h3>
               <FindingCode code={finding.snippet} filePath={finding.filePath} />
             </div>
@@ -706,7 +717,7 @@ function MaliciousPkgFindingReport({ finding, sourceContext }: { finding: Findin
         <div className="space-y-3">
           <div className="surface-card rounded-lg p-3">
             <h3 className="font-semibold text-xs flex items-center gap-2 mb-2">
-              <span>📊</span> Impact
+              <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" aria-hidden /> Impact
             </h3>
             <div className="space-y-2 text-xs text-foreground leading-relaxed">
               {vulnData?.impact ? (
@@ -724,7 +735,7 @@ function MaliciousPkgFindingReport({ finding, sourceContext }: { finding: Findin
                 dependencies (often transitive) that they cannot remove. */}
             <div className={`rounded-lg border p-2 ${malUrgency.boxClass}`}>
               <h3 className={`font-semibold text-xs mb-1 ${malUrgency.titleClass}`}>
-                {malUrgency.icon} {finding.severity}
+                <span className={`mr-1.5 inline-block h-2 w-2 rounded-full align-middle ${malUrgency.dot}`} aria-hidden />{finding.severity}
               </h3>
               <p className={`text-xs leading-tight ${malUrgency.bodyClass}`}>
                 {malUrgency.headline}
@@ -732,7 +743,7 @@ function MaliciousPkgFindingReport({ finding, sourceContext }: { finding: Findin
             </div>
 
             <div className="rounded-lg border border-border/40 p-2">
-              <h3 className="font-semibold text-xs text-muted-foreground mb-1">⚡ Action</h3>
+              <h3 className="font-semibold text-xs text-muted-foreground mb-1">Action</h3>
               <p className="text-xs text-foreground leading-tight">
                 {malUrgency.action}
               </p>
@@ -744,7 +755,7 @@ function MaliciousPkgFindingReport({ finding, sourceContext }: { finding: Findin
       {/* Remediation - Full Width */}
       <div className="border-t border-border/40 p-4">
         <h3 className="font-semibold text-sm flex items-center gap-2 mb-3">
-          <span>🔒</span> How to Remove
+          <Trash2 className="h-3.5 w-3.5 text-muted-foreground" aria-hidden /> How to Remove
         </h3>
 
         <div className="rounded-lg border border-red-500/30 bg-red-950/20 dark:bg-red-950/40 p-3 mb-3">
@@ -773,10 +784,10 @@ function MaliciousPkgFindingReport({ finding, sourceContext }: { finding: Findin
           )}
         </div>
 
-        <div className="rounded-lg border border-blue-500/30 bg-blue-950/20 dark:bg-blue-950/40 p-3 mt-3">
-          <p className="text-xs font-semibold text-blue-500 dark:text-blue-400 mb-1">⚠️ After Removal</p>
-          <ul className="space-y-1 text-xs text-blue-600 dark:text-blue-300">
-            <li>• Audit your project: <code className="bg-blue-100 px-1 rounded">npm audit</code></li>
+        <div className="rounded-lg border border-chatcn-blue/30 bg-chatcn-blue/20 p-3 mt-3">
+          <p className="text-xs font-semibold text-chatcn-blue mb-1">After Removal</p>
+          <ul className="space-y-1 text-xs text-chatcn-blue">
+            <li>• Audit your project: <code className="bg-chatcn-blue-bg px-1 rounded">npm audit</code></li>
             <li>• Run tests to ensure stability</li>
             <li>• Check commit history for compromises</li>
             <li>• Update credentials if exposed</li>
@@ -802,11 +813,11 @@ const PRIORITY_STYLE: Record<ExploitPriority, string> = {
   track: "border-border bg-muted/40 text-muted-foreground",
 };
 
-function ScaCard({ title, icon, children }: { title: string; icon: string; children: ReactNode }) {
+function ScaCard({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
   return (
     <div className="surface-card min-w-0 rounded-lg p-3">
       <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold">
-        <span aria-hidden>{icon}</span> {title}
+        <span aria-hidden className="text-muted-foreground [&_svg]:h-3.5 [&_svg]:w-3.5">{icon}</span> {title}
       </h3>
       <div className="space-y-2 text-xs">{children}</div>
     </div>
@@ -864,7 +875,7 @@ function FindingCode({
 function CopyableCode({ code }: { code: string }) {
   return (
     <div className="relative">
-      <pre className="overflow-x-auto whitespace-pre rounded border border-emerald-500/20 bg-card p-2 pr-9 font-mono text-xs text-emerald-800 dark:text-emerald-300">
+      <pre className="overflow-x-auto whitespace-pre rounded border border-chatcn-green/20 bg-card p-2 pr-9 font-mono text-xs text-chatcn-green">
         {code}
       </pre>
       <button
@@ -1025,7 +1036,7 @@ function ScaFindingReport({ finding, sourceContext }: { finding: Finding; source
       <div className="grid gap-3 lg:grid-cols-4">
         {/* Dependency */}
         <div className="space-y-3">
-          <ScaCard title="Dependency" icon="📦">
+          <ScaCard title="Dependency" icon={<Package className="h-3.5 w-3.5" />}>
             <ScaField label="Package">
               <code className="font-mono text-sm">{packageName}</code>
               {ecosystem && <span className="ml-1 text-muted-foreground">({ecosystem})</span>}
@@ -1035,7 +1046,7 @@ function ScaFindingReport({ finding, sourceContext }: { finding: Finding; source
               {fixVersion ? (
                 <>
                   {" → "}
-                  <span className="font-semibold text-emerald-700 dark:text-emerald-400">{fixVersion}</span>
+                  <span className="font-semibold text-chatcn-green">{fixVersion}</span>
                 </>
               ) : (
                 <span className="ml-1 text-red-600">· no fix yet</span>
@@ -1046,7 +1057,7 @@ function ScaFindingReport({ finding, sourceContext }: { finding: Finding; source
                 {upgrade === "major" ? (
                   <span className="text-amber-700 dark:text-amber-400">Major version: may include breaking changes</span>
                 ) : (
-                  <span className="text-emerald-700 dark:text-emerald-400">
+                  <span className="text-chatcn-green">
                     {upgrade === "patch" ? "Patch" : "Minor"} version: low risk
                   </span>
                 )}
@@ -1067,7 +1078,7 @@ function ScaFindingReport({ finding, sourceContext }: { finding: Finding; source
                     href={foundInUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 break-all text-blue-600 hover:underline"
+                    className="inline-flex items-center gap-1 break-all text-chatcn-blue hover:underline"
                   >
                     {finding.filePath}
                     <ExternalLink className="h-3 w-3 shrink-0" />
@@ -1085,7 +1096,7 @@ function ScaFindingReport({ finding, sourceContext }: { finding: Finding; source
 
         {/* Issue + usage */}
         <div className="min-w-0 space-y-3 lg:col-span-2">
-          <ScaCard title="What's the issue?" icon="⚠️">
+          <ScaCard title="What's the issue?" icon={<AlertTriangle className="h-3.5 w-3.5" />}>
             {loadingDetails && !generatedDetails && (
               <p className="flex items-center gap-1.5 text-muted-foreground">
                 <Loader2 className="h-3 w-3 animate-spin" /> Writing an AI explanation…
@@ -1105,7 +1116,7 @@ function ScaFindingReport({ finding, sourceContext }: { finding: Finding; source
                   href={advisoryUrl(advisoryId)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded border border-border/60 bg-muted/30 px-2 py-1 font-mono text-blue-600 hover:underline"
+                  className="inline-flex items-center gap-1 rounded border border-border/60 bg-muted/30 px-2 py-1 font-mono text-chatcn-blue hover:underline"
                 >
                   {advisoryId} <ExternalLink className="h-3 w-3" />
                 </a>
@@ -1115,7 +1126,7 @@ function ScaFindingReport({ finding, sourceContext }: { finding: Finding; source
                   href={getCveUrl(cveId)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded border border-border/60 bg-muted/30 px-2 py-1 font-mono text-blue-600 hover:underline"
+                  className="inline-flex items-center gap-1 rounded border border-border/60 bg-muted/30 px-2 py-1 font-mono text-chatcn-blue hover:underline"
                 >
                   {cveId} <ExternalLink className="h-3 w-3" />
                 </a>
@@ -1126,7 +1137,7 @@ function ScaFindingReport({ finding, sourceContext }: { finding: Finding; source
                     href={cweLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded border border-border/60 bg-muted/30 px-2 py-1 font-mono text-blue-600 hover:underline"
+                    className="inline-flex items-center gap-1 rounded border border-border/60 bg-muted/30 px-2 py-1 font-mono text-chatcn-blue hover:underline"
                   >
                     {finding.cweId} <ExternalLink className="h-3 w-3" />
                   </a>
@@ -1146,7 +1157,7 @@ function ScaFindingReport({ finding, sourceContext }: { finding: Finding; source
             )}
           </ScaCard>
 
-          <ScaCard title="Where it's used" icon="🔍">
+          <ScaCard title="Where it's used" icon={<Search className="h-3.5 w-3.5" />}>
             {usage.length > 0 ? (
               <ul className="space-y-1.5">
                 {usage.slice(0, 6).map((u, i) => (
@@ -1174,7 +1185,7 @@ function ScaFindingReport({ finding, sourceContext }: { finding: Finding; source
 
         {/* Impact */}
         <div className="space-y-3">
-          <ScaCard title="Impact" icon="📊">
+          <ScaCard title="Impact" icon={<BarChart3 className="h-3.5 w-3.5" />}>
             {impactText && (
               <div className="leading-relaxed">
                 <ReportRichText text={impactText} />
@@ -1189,7 +1200,7 @@ function ScaFindingReport({ finding, sourceContext }: { finding: Finding; source
             )}
           </ScaCard>
           {references.length > 0 && (
-            <ScaCard title="References" icon="🔗">
+            <ScaCard title="References" icon={<Link2 className="h-3.5 w-3.5" />}>
               <ul className="space-y-1">
                 {references.map((url) => (
                   <li key={url} className="min-w-0">
@@ -1197,7 +1208,7 @@ function ScaFindingReport({ finding, sourceContext }: { finding: Finding; source
                       href={url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block truncate text-blue-600 hover:underline"
+                      className="block truncate text-chatcn-blue hover:underline"
                       title={url}
                     >
                       {url.replace(/^https?:\/\//, "")}
@@ -1213,13 +1224,13 @@ function ScaFindingReport({ finding, sourceContext }: { finding: Finding; source
       {/* How to fix */}
       <div className="rounded-lg border border-border/60 p-3">
         <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
-          <span aria-hidden>🔧</span> How to fix
+          <Wrench className="h-3.5 w-3.5 text-muted-foreground" aria-hidden /> How to fix
         </h3>
         <div className="grid gap-3 lg:grid-cols-2">
           <div className="space-y-2">
             {fix.command && (
               <div>
-                <p className="mb-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                <p className="mb-1 text-xs font-semibold text-chatcn-green">
                   {directDependency === false ? "Update the parent package" : "Upgrade command"}
                 </p>
                 <CopyableCode code={fix.command} />
@@ -1227,7 +1238,7 @@ function ScaFindingReport({ finding, sourceContext }: { finding: Finding; source
             )}
             {fix.override && (
               <div>
-                <p className="mb-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                <p className="mb-1 text-xs font-semibold text-chatcn-green">
                   Or force the patched version in {fix.override.file}
                 </p>
                 <CopyableCode code={fix.override.snippet} />
@@ -1314,7 +1325,7 @@ function IacFindingReport({
         <div className="space-y-3">
           <div className="surface-card rounded-lg p-3 space-y-2">
             <h3 className="font-semibold text-xs flex items-center gap-2">
-              <span>🏗️</span> Resource
+              <Server className="h-3.5 w-3.5 text-muted-foreground" aria-hidden /> Resource
             </h3>
             <div className="space-y-2 text-xs">
               {finding.filePath && (
@@ -1325,7 +1336,7 @@ function IacFindingReport({
                       href={githubCodeUrl(sourceContext, finding) || "#"}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 hover:underline text-xs flex items-center gap-1 mt-1 break-all"
+                      className="text-chatcn-blue hover:underline text-xs flex items-center gap-1 mt-1 break-all"
                     >
                       {finding.filePath}
                       {finding.startLine && <span className="font-semibold">:{finding.startLine}</span>}
@@ -1359,7 +1370,7 @@ function IacFindingReport({
         <div className="space-y-3 col-span-2">
           <div className="surface-card rounded-lg p-3">
             <h3 className="font-semibold text-xs flex items-center gap-2 mb-2">
-              <span>⚠️</span> What's the Problem?
+              <AlertTriangle className="h-3.5 w-3.5 text-muted-foreground" aria-hidden /> What's the Problem?
             </h3>
             <div className="space-y-2 text-xs">
               {data?.summary ? (
@@ -1379,7 +1390,7 @@ function IacFindingReport({
           {finding.snippet && (
             <div className="surface-card rounded-lg p-3">
               <h3 className="font-semibold text-xs flex items-center gap-2 mb-2">
-                <span>📝</span> Configuration
+                <FileCode className="h-3.5 w-3.5 text-muted-foreground" aria-hidden /> Configuration
               </h3>
               <FindingCode code={finding.snippet} filePath={finding.filePath} />
             </div>
@@ -1390,7 +1401,7 @@ function IacFindingReport({
         <div className="space-y-3">
           <div className="surface-card rounded-lg p-3">
             <h3 className="font-semibold text-xs flex items-center gap-2 mb-2">
-              <span>📊</span> Impact
+              <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" aria-hidden /> Impact
             </h3>
             <div className="space-y-2 text-xs text-foreground leading-relaxed">
               {data ? (
@@ -1403,15 +1414,15 @@ function IacFindingReport({
 
           <div className="space-y-2">
             <div className="rounded-lg border border-red-500/30 bg-red-950/20 dark:bg-red-950/40 p-2">
-              <h3 className="font-semibold text-xs text-red-500 dark:text-red-400 mb-1">🔴 {finding.severity || "HIGH"}</h3>
+              <h3 className="font-semibold text-xs text-red-500 dark:text-red-400 mb-1">{finding.severity || "HIGH"}</h3>
               <p className="text-xs text-red-600 dark:text-red-300 leading-tight">
                 Fix required
               </p>
             </div>
 
-            <div className="rounded-lg border border-blue-500/30 bg-blue-950/20 dark:bg-blue-950/40 p-2">
-              <h3 className="font-semibold text-xs text-blue-500 dark:text-blue-400 mb-1">✓ AI Fix Ready</h3>
-              <p className="text-xs text-blue-600 dark:text-blue-300 leading-tight">
+            <div className="rounded-lg border border-chatcn-blue/30 bg-chatcn-blue/20 p-2">
+              <h3 className="font-semibold text-xs text-chatcn-blue mb-1">✓ AI Fix Ready</h3>
+              <p className="text-xs text-chatcn-blue leading-tight">
                 See below
               </p>
             </div>
@@ -1422,7 +1433,7 @@ function IacFindingReport({
       {/* Solution - Full Width */}
       <div className="border-t border-border/40 p-4 space-y-3">
         <h3 className="font-semibold text-sm flex items-center gap-2">
-          <span>🔧</span> How to Fix
+          <Wrench className="h-3.5 w-3.5 text-muted-foreground" aria-hidden /> How to Fix
         </h3>
 
         {/* What to change */}
@@ -1462,8 +1473,8 @@ function IacFindingReport({
 
         {/* Suggested patch */}
         {data?.optionalUnifiedDiff && (
-          <div className="rounded-lg border border-green-500/30 bg-green-950/20 dark:bg-green-950/40 p-3">
-            <p className="text-xs font-semibold text-green-500 dark:text-green-400 mb-2">Suggested Patch</p>
+          <div className="rounded-lg border border-chatcn-green/30 bg-chatcn-green/20 p-3">
+            <p className="text-xs font-semibold text-chatcn-green mb-2">Suggested Patch</p>
             <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all rounded border border-border/60 bg-background p-2 text-xs font-mono text-foreground">
               {data.optionalUnifiedDiff}
             </pre>
@@ -1862,21 +1873,21 @@ function K8sFindingReport({ finding }: { finding: Finding; sourceContext?: Findi
         </h2>
 
         <div className="space-y-6">
-          <ReportBlock title="What is wrong" icon="📋">
+          <ReportBlock title="What is wrong" icon={<FileText className="h-3.5 w-3.5" />}>
             <ReportSummaryText text={report.summary} />
           </ReportBlock>
 
           {finding.snippet && (
-            <ReportBlock title="Evidence" icon="🧩">
+            <ReportBlock title="Evidence" icon={<Code2 className="h-3.5 w-3.5" />}>
               <FindingCode code={finding.snippet} filePath={finding.filePath} wrap />
             </ReportBlock>
           )}
 
-          <ReportBlock title="Impact" icon="⚠️">
+          <ReportBlock title="Impact" icon={<AlertTriangle className="h-3.5 w-3.5" />}>
             <ReportRichText text={report.impact} />
           </ReportBlock>
 
-          <ReportBlock title="Recommended remediation" icon="🔒">
+          <ReportBlock title="Recommended remediation" icon={<ShieldCheck className="h-3.5 w-3.5" />}>
             <ReportPlainList items={report.remediation} />
           </ReportBlock>
         </div>
@@ -1934,21 +1945,21 @@ function FindingReportSections({ finding, sourceContext }: { finding: Finding; s
         </h2>
 
         <div className="space-y-6">
-          <ReportBlock title="Summary" icon="📋">
+          <ReportBlock title="Summary" icon={<FileText className="h-3.5 w-3.5" />}>
             <ReportSummaryText text={report.summary} />
           </ReportBlock>
 
           {finding.scanner !== "K8S" && report.stepsToReproduce.length > 0 && (
-            <ReportBlock title="Steps to Reproduce" icon="🔧">
+            <ReportBlock title="Steps to Reproduce" icon={<ListOrdered className="h-3.5 w-3.5" />}>
               <ReportPlainList items={report.stepsToReproduce} />
             </ReportBlock>
           )}
 
-          <ReportBlock title="Impact" icon="⚠️">
+          <ReportBlock title="Impact" icon={<AlertTriangle className="h-3.5 w-3.5" />}>
             <ReportRichText text={report.impact} />
           </ReportBlock>
 
-          <ReportBlock title="Remediation" icon="🔒">
+          <ReportBlock title="Remediation" icon={<ShieldCheck className="h-3.5 w-3.5" />}>
             <ReportPlainList items={report.remediation} />
           </ReportBlock>
         </div>
@@ -1970,11 +1981,11 @@ function ReportBlock({
     <div className="finding-section space-y-3">
       <div className="flex items-center gap-2">
         {icon && (
-          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/10">
+          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-muted text-muted-foreground">
             {typeof icon === "string" ? (
               <span className="text-sm">{icon}</span>
             ) : (
-              <div className="text-primary">{icon}</div>
+              <div className="[&_svg]:h-3.5 [&_svg]:w-3.5">{icon}</div>
             )}
           </div>
         )}
@@ -2409,7 +2420,7 @@ function RaiseTicketButton({ finding }: { finding: Finding }) {
         >
           <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden />
           {t.system === "AZURE_BOARDS" ? `AB#${t.externalId}` : t.externalId}
-          {t.fixed && <span className="text-emerald-600 dark:text-emerald-400">fixed</span>}
+          {t.fixed && <span className="text-chatcn-green">fixed</span>}
         </a>
       ))}
     </>
@@ -2486,7 +2497,7 @@ function VerifyFpButton({
 
   const verdictColor = data
     ? data.isFalsePositive
-      ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+      ? "bg-chatcn-green-bg text-chatcn-green"
       : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
     : "";
 
@@ -2600,7 +2611,7 @@ function FindingLocationRow({
             <TooltipTrigger asChild>
               <Badge
                 variant="outline"
-                className="gap-1 border-violet-300 bg-violet-50 text-xs text-violet-800 dark:border-violet-800 dark:bg-violet-950/40 dark:text-violet-300"
+                className="gap-1 border-chatcn-purple-border bg-chatcn-purple-bg text-xs text-chatcn-purple"
               >
                 <Binary className="h-3 w-3 shrink-0" aria-hidden />
                 Found in compiled code
@@ -2914,7 +2925,7 @@ export function FindingDetailPanel({
                   href={getCweUrl(finding.cweId)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline flex items-center gap-1 shrink-0"
+                  className="text-chatcn-blue hover:underline flex items-center gap-1 shrink-0"
                 >
                   {finding.cweId}
                   <ExternalLink className="h-3 w-3 shrink-0" />
@@ -2925,7 +2936,7 @@ export function FindingDetailPanel({
                   href={getCveUrl(finding.cveId)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline flex items-center gap-1 shrink-0"
+                  className="text-chatcn-blue hover:underline flex items-center gap-1 shrink-0"
                 >
                   {finding.cveId}
                   <ExternalLink className="h-3 w-3 shrink-0" />
@@ -2993,7 +3004,7 @@ export function FindingDetailInline({
                 href={getCweUrl(finding.cweId)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 text-xs text-blue-600 hover:underline"
+                className="flex items-center gap-1 text-xs text-chatcn-blue hover:underline"
               >
                 {finding.cweId}
                 <ExternalLink className="h-3 w-3 shrink-0" />
@@ -3004,7 +3015,7 @@ export function FindingDetailInline({
                 href={getCveUrl(finding.cveId)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 text-xs text-blue-600 hover:underline"
+                className="flex items-center gap-1 text-xs text-chatcn-blue hover:underline"
               >
                 {finding.cveId}
                 <ExternalLink className="h-3 w-3 shrink-0" />

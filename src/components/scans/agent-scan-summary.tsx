@@ -18,14 +18,14 @@ export function AgentScanSummary({ scannerProgress }: { scannerProgress: unknown
   // neutral "ran and found nothing" card; "skipped"/"incomplete" keep the
   // neutral styling (the agent either did not run or still reported).
   const cardClass = failed
-    ? "overflow-hidden rounded-xl border border-amber-300 bg-gradient-to-br from-amber-50 to-white shadow-sm dark:border-amber-900/50 dark:from-amber-950/20 dark:to-slate-950"
+    ? "overflow-hidden rounded-xl border border-amber-300 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/20"
     : "overflow-hidden rounded-xl border border-border bg-card shadow-sm dark:border-border/40";
   const iconWrapClass = failed
     ? "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/40"
     : "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent dark:bg-muted/40";
   const headingClass = failed
     ? "font-semibold text-amber-800 dark:text-amber-300"
-    : "font-semibold text-slate-900 dark:text-slate-100";
+    : "font-semibold text-foreground";
 
   return (
     <div className={cardClass}>
@@ -41,14 +41,14 @@ export function AgentScanSummary({ scannerProgress }: { scannerProgress: unknown
           <p className={headingClass}>{heading}</p>
           {completed ? (
             <>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+              <p className="text-xs text-muted-foreground">
                 glm-5.3 decompiled and inspected the upload in an ephemeral E2B sandbox
                 {sandboxId ? ` (${sandboxId})` : ""}. Findings show as{" "}
                 <code className="rounded bg-muted px-1">app!/file</code> with the evidence the model traced.
                 {note ? ` ${note}` : ""}
               </p>
               {dedupedAway > 0 && (
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   {reported} reported → {kept} kept after de-duplication.
                 </p>
               )}

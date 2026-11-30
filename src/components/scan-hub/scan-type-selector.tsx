@@ -28,7 +28,7 @@ const chip = (active: boolean, compact: boolean) =>
     compact && "px-2.5 py-1.5",
     active
       ? "border-border bg-muted text-foreground shadow-sm dark:border-border/60 dark:bg-muted/30"
-      : "border-slate-200 bg-white text-slate-600 hover:border-chatcn-border-hover hover:bg-muted/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400",
+      : "border-border bg-card text-muted-foreground hover:border-chatcn-border-hover hover:bg-muted/50",
   );
 
 /**
@@ -62,8 +62,8 @@ export function ScanTypeSelector({
 
   return (
     <div className={cn("space-y-2", className)}>
-      <Label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-        Scanners <span className="font-normal text-slate-400">(pick one or more)</span>
+      <Label className="text-xs font-medium text-foreground">
+        Scanners <span className="font-normal text-muted-foreground">(pick one or more)</span>
       </Label>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Scanners">
         <button
@@ -92,22 +92,22 @@ export function ScanTypeSelector({
         })}
       </div>
 
-      <label className="flex cursor-pointer items-start gap-2 pt-1 text-xs text-slate-600 dark:text-slate-400">
+      <label className="flex cursor-pointer items-start gap-2 pt-1 text-xs text-muted-foreground">
         <input
           type="checkbox"
           checked={diffOnly}
           onChange={(e) => emit(picked, e.target.checked)}
-          className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 accent-primary"
+          className="mt-0.5 h-3.5 w-3.5 rounded border-border accent-primary"
         />
         <span>
-          <span className="font-semibold text-slate-700 dark:text-slate-300">PR Diff</span>
+          <span className="font-semibold text-foreground">PR Diff</span>
           {" — "}only scan files changed in a pull request or between two commits.
         </span>
       </label>
 
-      <div className="space-y-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+      <div className="space-y-1 text-xs leading-relaxed text-muted-foreground">
         <p>
-          <span className="font-medium text-slate-700 dark:text-slate-300">Will run:</span>{" "}
+          <span className="font-medium text-foreground">Will run:</span>{" "}
           {scanModeLabel(value, modules)}
           {allPicked ? " (SAST, SCA, Secrets, IaC, Zero-day, Container, Kubernetes)" : ""}.
           {" "}Respects LLM Config and org settings.
@@ -116,7 +116,7 @@ export function ScanTypeSelector({
           <ul className="space-y-0.5">
             {pickedDetails.map((m) => (
               <li key={m.id}>
-                <span className="font-medium text-slate-600 dark:text-slate-300">{m.label}:</span>{" "}
+                <span className="font-medium text-muted-foreground">{m.label}:</span>{" "}
                 {m.description}
                 {m.needsAi ? " Needs LLM SAST enabled." : ""}
               </li>

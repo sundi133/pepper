@@ -53,14 +53,14 @@ import { PageBreadcrumb } from "@/components/layout/page-breadcrumb";
 
 const THEME_COLORS: Record<string, string> = {
   Organizational:
-    "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-400",
-  People: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-400",
+    "bg-chatcn-blue-bg text-chatcn-blue",
+  People: "bg-chatcn-green-bg text-chatcn-green",
   Physical:
     "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-400",
   Technological:
-    "bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-400",
+    "bg-chatcn-purple-bg text-chatcn-purple",
   "OWASP Top 10":
-    "bg-slate-100 text-slate-800 dark:bg-slate-900 dark:text-slate-300",
+    "bg-muted text-foreground",
 };
 
 const RELEVANCE_COLORS: Record<string, string> = {
@@ -69,7 +69,7 @@ const RELEVANCE_COLORS: Record<string, string> = {
   supporting:
     "bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-400 border-yellow-200",
   related:
-    "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400 border-gray-200",
+    "bg-muted text-muted-foreground border-border",
 };
 
 interface ControlMapping {
@@ -525,7 +525,7 @@ export default function ComplianceReportPage() {
               disabled={streaming}
               className={`rounded px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-50 ${
                 mode === "deep"
-                  ? "bg-purple-600 text-white"
+                  ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
               }`}
               title="Agentic AI mapping: grounded reasoning + self-verification (slower, higher accuracy)"
@@ -538,7 +538,7 @@ export default function ComplianceReportPage() {
               disabled={streaming}
               className={`rounded px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-50 ${
                 mode === "fast"
-                  ? "bg-green-600 text-white"
+                  ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
               }`}
               title="Deterministic crosswalk only — CWE and check ids (instant, reproducible, no LLM)"
@@ -712,7 +712,7 @@ export default function ComplianceReportPage() {
               {streaming ? (
                 <Loader2 className="h-4 w-4 animate-spin text-primary" />
               ) : (
-                <ShieldCheck className="h-4 w-4 text-green-600" />
+                <ShieldCheck className="h-4 w-4 text-chatcn-green" />
               )}
               {streaming ? "Agents working…" : "Run complete"}
             </CardTitle>
@@ -774,8 +774,8 @@ export default function ComplianceReportPage() {
                       variant="outline"
                       className={
                         report.mappingSource === "crosswalk"
-                          ? "text-xs bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-400 border-green-200"
-                          : "text-xs bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-400 border-purple-200"
+                          ? "text-xs bg-chatcn-green-bg text-chatcn-green border-chatcn-green-border"
+                          : "text-xs bg-chatcn-purple-bg text-chatcn-purple border-chatcn-purple-border"
                       }
                     >
                       {report.mappingSource === "crosswalk"
@@ -815,10 +815,10 @@ export default function ComplianceReportPage() {
             <Card>
               <CardContent className="pt-6">
                 <div className="text-sm text-muted-foreground flex items-center gap-1">
-                  <ShieldCheck className="h-3.5 w-3.5 text-green-500" />
+                  <ShieldCheck className="h-3.5 w-3.5 text-chatcn-green" />
                   Resolved
                 </div>
-                <p className="text-2xl font-bold text-green-600">
+                <p className="text-2xl font-bold text-chatcn-green">
                   {report.statusCounts?.resolved || 0}
                 </p>
               </CardContent>
@@ -849,11 +849,11 @@ export default function ComplianceReportPage() {
                       controls with findings
                     </p>
                   </div>
-                  <div className="rounded-lg border border-green-200 dark:border-green-900 p-3">
+                  <div className="rounded-lg border border-chatcn-green-border p-3">
                     <div className="text-sm text-muted-foreground">
                       No issues detected
                     </div>
-                    <p className="text-2xl font-bold text-green-600">
+                    <p className="text-2xl font-bold text-chatcn-green">
                       {report.buckets.noIssuesDetected.length}
                     </p>
                     <p className="text-xs text-muted-foreground">
@@ -893,7 +893,7 @@ export default function ComplianceReportPage() {
                               <td className="py-1.5 pr-4 font-medium">{l.label}</td>
                               <td className="py-1.5 pr-4">{l.total}</td>
                               <td className="py-1.5 pr-4 text-destructive">{l.gaps}</td>
-                              <td className="py-1.5 pr-4 text-green-600">{l.clear}</td>
+                              <td className="py-1.5 pr-4 text-chatcn-green">{l.clear}</td>
                               <td className="py-1.5 text-muted-foreground">{l.notCovered}</td>
                             </tr>
                           ))}
@@ -1060,7 +1060,7 @@ export default function ComplianceReportPage() {
                                     {c.controlId}
                                     {c.verified && (
                                       <span
-                                        className="ml-1 text-green-600"
+                                        className="ml-1 text-chatcn-green"
                                         title="Verified"
                                       >
                                         ✓
@@ -1125,7 +1125,7 @@ export default function ComplianceReportPage() {
               Supporting — indicates a gap in this control
             </span>
             <span className="flex items-center gap-1">
-              <span className="inline-block w-2 h-2 rounded-full bg-gray-400" />
+              <span className="inline-block w-2 h-2 rounded-full bg-chatcn-fill-active" />
               Related — tangentially connected
             </span>
           </div>

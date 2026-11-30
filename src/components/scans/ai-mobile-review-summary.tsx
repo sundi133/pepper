@@ -52,16 +52,16 @@ export function AiMobileReviewSummary({ scannerProgress }: { scannerProgress: un
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50/70 to-white shadow-sm dark:border-sky-900/40 dark:from-sky-950/20 dark:to-slate-950">
+    <div className="overflow-hidden rounded-xl border border-chatcn-blue-border bg-card shadow-xs">
       <div className="flex items-start gap-3 px-5 py-4 sm:px-6">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-sky-900/40">
-          <Smartphone className="h-4 w-4 text-sky-700 dark:text-sky-300" aria-hidden />
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-chatcn-blue-bg">
+          <Smartphone className="h-4 w-4 text-chatcn-blue" aria-hidden />
         </div>
         <div className="min-w-0 space-y-2 text-sm">
-          <p className="font-semibold text-slate-900 dark:text-slate-100">{heading}</p>
+          <p className="font-semibold text-foreground">{heading}</p>
           {record.outcome === "completed" ? (
             <>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+              <p className="text-xs text-muted-foreground">
                 Reviewed in an OpenAI-hosted container without network access
                 {record.decompiler ? ", decompiled with jadx" : ""}. Findings show as{" "}
                 <code className="rounded bg-muted px-1">app!/file</code> with the evidence the model traced.

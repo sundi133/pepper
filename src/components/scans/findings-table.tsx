@@ -74,20 +74,20 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   },
   IN_PROGRESS: {
     label: "In Progress",
-    color: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-400",
+    color: "bg-chatcn-blue-bg text-chatcn-blue",
   },
   FALSE_POSITIVE: {
     label: "False Positive",
-    color: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400",
+    color: "bg-muted text-muted-foreground",
   },
   ACCEPTED_RISK: {
     label: "Accepted",
     color:
-      "bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-400",
+      "bg-chatcn-purple-bg text-chatcn-purple",
   },
   RESOLVED: {
     label: "Resolved",
-    color: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-400",
+    color: "bg-chatcn-green-bg text-chatcn-green",
   },
 };
 
@@ -473,8 +473,8 @@ export function FindingsTable({
                     <p className="text-2xl font-bold">{verifyResults.total}</p>
                     <p className="text-xs text-muted-foreground">Analyzed</p>
                   </div>
-                  <div className="rounded-lg border bg-green-50 dark:bg-green-900/20 p-3">
-                    <p className="text-2xl font-bold text-green-700 dark:text-green-400">
+                  <div className="rounded-lg border bg-chatcn-green-bg p-3">
+                    <p className="text-2xl font-bold text-chatcn-green">
                       {verifyResults.falsePositives}
                     </p>
                     <p className="text-xs text-muted-foreground">Likely FP</p>
@@ -498,7 +498,7 @@ export function FindingsTable({
                         <Badge
                           className={
                             r.isFalsePositive
-                              ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 shrink-0"
+                              ? "bg-chatcn-green-bg text-chatcn-green shrink-0"
                               : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 shrink-0"
                           }
                         >
@@ -563,7 +563,7 @@ export function FindingsTable({
                 <Badge
                   className={
                     r.ok
-                      ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 shrink-0"
+                      ? "bg-chatcn-green-bg text-chatcn-green shrink-0"
                       : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 shrink-0"
                   }
                 >
@@ -576,7 +576,7 @@ export function FindingsTable({
                       href={r.prUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 hover:underline dark:text-blue-400"
+                      className="text-chatcn-blue hover:underline"
                     >
                       View PR
                     </a>
@@ -821,8 +821,8 @@ const RISK_COLORS: Record<ReturnType<typeof riskScoreLabel>, string> = {
   critical: "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300",
   high:     "bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300",
   medium:   "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300",
-  low:      "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
-  info:     "bg-slate-100 text-slate-400 dark:bg-slate-900 dark:text-slate-500",
+  low:      "bg-muted text-muted-foreground",
+  info:     "bg-muted text-muted-foreground",
 };
 
 function RiskScoreBadge({ score }: { score?: number | null }) {

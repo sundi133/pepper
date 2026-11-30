@@ -7,49 +7,16 @@ import { useSession } from "next-auth/react";
 import { useParams } from "next/navigation";
 import { useScanPolling, useFindings } from "@/hooks/use-scan-polling";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuCheckboxItem,
-  DropdownMenuLabel,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   FINDING_SECTIONS,
   groupFindingsBySection,
 } from "@/lib/finding-sections";
 import { PageBreadcrumb } from "@/components/layout/page-breadcrumb";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsContent,
-} from "@/components/ui/tabs";
-import {
   ScanStatusBadge,
   GateResultBadge,
 } from "@/components/scans/scan-status-badge";
-import { FindingsTable } from "@/components/scans/findings-table";
-import { FindingDetailInline } from "@/components/scans/finding-detail-panel";
-import { RemediationRunsStrip } from "@/components/remediation/remediation-runs-strip";
-import { Progress } from "@/components/ui/progress";
 import {
   Ban,
   AlertTriangle,
@@ -57,124 +24,26 @@ import {
   Trash2,
   Pause,
   Play,
-  Check,
-  Clock,
-  Timer,
-  Siren,
-  Shield,
-  CheckCircle2,
-  ChevronDown,
-  Download,
-  FileDown,
   FileText,
-  Code2,
-  BarChart3,
-  ClipboardCheck,
-  Globe,
-  FileSpreadsheet,
-  ArrowUpRight,
-  Sparkles,
-  Info,
-  FileSignature,
-  ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
 import { mutate } from "swr";
 import { useRouter } from "next/navigation";
-import { nextFindingSelection } from "@/lib/create-scan-validation";
 import { runOpenFixPrFlow } from "@/lib/open-fix-pr-flow";
 import { ScanTriageChat } from "@/components/scans/scan-triage-chat";
-import {
-  computeScanProgress,
-  reasoningTails,
-  isScannerProgressKey,
-  scanLinesScanned,
-  scanModelsUsed,
-} from "@/lib/scan-progress";
 import { CustomReportDialog } from "@/components/scans/custom-report-dialog";
-import { Reasoning } from "@/@ui/chatcn/reasoning";
+import { AiReasoningDialog } from "@/components/scans/scan-page/ai-reasoning-dialog";
+import { FindingsSection } from "@/components/scans/scan-page/findings-section";
+import { ReportsMenu } from "@/components/scans/scan-page/reports-menu";
+import { ScanAiModels } from "@/components/scans/scan-page/scan-ai-models";
+import { AutoResolvedBanner, ScanErrorBanners } from "@/components/scans/scan-page/scan-banners";
+import { ScanExportMenu } from "@/components/scans/scan-page/scan-export-menu";
+import { computeEta, formatScanMetadataLine } from "@/components/scans/scan-page/scan-page-format";
+import { ScanProgressPanel } from "@/components/scans/scan-page/scan-progress-panel";
+import { SeveritySummaryCards } from "@/components/scans/scan-page/severity-summary-cards";
+import type { Finding } from "@/components/scans/scan-page/types";
 import { CompiledCodeSummary } from "@/components/scans/compiled-code-summary";
 import { AgentScanSummary } from "@/components/scans/agent-scan-summary";
-
-const SEVERITY_CARDS = [
-  {
-    key: "CRITICAL",
-    label: "Critical",
-    countKey: "criticalCount",
-    action: "Fix immediately",
-    icon: Siren,
-    tone: "border-red-200 dark:border-red-900/40",
-    iconBg: "bg-red-100 dark:bg-red-900/40",
-    text: "text-red-700 dark:text-red-400",
-    ring: "ring-red-400",
-  },
-  {
-    key: "HIGH",
-    label: "High",
-    countKey: "highCount",
-    action: "Fix this sprint",
-    icon: AlertTriangle,
-    tone: "border-orange-200 dark:border-orange-900/40",
-    iconBg: "bg-orange-100 dark:bg-orange-900/40",
-    text: "text-orange-700 dark:text-orange-400",
-    ring: "ring-orange-400",
-  },
-  {
-    key: "MEDIUM",
-    label: "Medium",
-    countKey: "mediumCount",
-    action: "Plan a fix",
-    icon: Shield,
-    tone: "border-yellow-200 dark:border-yellow-900/40",
-    iconBg: "bg-yellow-100 dark:bg-yellow-900/40",
-    text: "text-yellow-700 dark:text-yellow-400",
-    ring: "ring-yellow-400",
-  },
-  {
-    key: "LOW",
-    label: "Low",
-    countKey: "lowCount",
-    action: "Fix when convenient",
-    icon: CheckCircle2,
-    tone: "border-chatcn-blue-border",
-    iconBg: "bg-chatcn-blue-bg",
-    text: "text-chatcn-blue",
-    ring: "ring-chatcn-blue-border",
-  },
-  {
-    key: "INFO",
-    label: "Info",
-    countKey: "infoCount",
-    action: "For awareness",
-    icon: Info,
-    tone: "border-chatcn-teal-border",
-    iconBg: "bg-chatcn-teal-bg",
-    text: "text-chatcn-teal",
-    ring: "ring-chatcn-teal-border",
-  },
-] as const;
-
-type Finding = {
-  id: string;
-  scanner: string;
-  severity: string;
-  title: string;
-  description: string;
-  status?: string;
-  filePath?: string;
-  startLine?: number;
-  endLine?: number;
-  snippet?: string;
-  ruleId?: string;
-  cweId?: string;
-  cveId?: string;
-  confidence?: number;
-  riskScore?: number | null;
-  isNew?: boolean | null;
-  metadata?: Record<string, unknown>;
-};
-
 
 export default function ScanDetailPage() {
   const { data: session } = useSession();
@@ -599,44 +468,8 @@ export default function ScanDetailPage() {
             <p className="text-xs text-muted-foreground">
               {formatScanMetadataLine(scan)}
             </p>
-            {/* AI models used for this scan, recorded per scanner at scan time.
-                Persists after completion and reflects the model that actually
-                ran — not the org's current LLM setting. Hidden for non-AI
-                scans (nothing recorded). */}
-            {(() => {
-              const models = scanModelsUsed(
-                scan.scannerProgress as Record<string, unknown> | null,
-              );
-              if (!models) return null;
-              return (
-                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                    <Sparkles className="h-3 w-3" aria-hidden />
-                    AI models
-                  </span>
-                  {Object.entries(models).map(([scanner, m]) => (
-                    <Badge
-                      key={scanner}
-                      variant="outline"
-                      className="gap-1.5 text-xs font-normal"
-                      title={m.provider ? `${scanner} · ${m.provider}` : scanner}
-                    >
-                      <span className="font-medium text-muted-foreground">
-                        {scanner}
-                      </span>
-                      <span className="text-foreground">
-                        {m.model}
-                      </span>
-                      {m.provider && (
-                        <span className="text-muted-foreground">
-                          ({m.provider})
-                        </span>
-                      )}
-                    </Badge>
-                  ))}
-                </div>
-              );
-            })()}
+            {/* AI models used for this scan, recorded per scanner at scan time. */}
+            <ScanAiModels scan={scan} />
           </div>
           <div className="flex flex-wrap gap-1.5 shrink-0">
             {canRescan && (
@@ -701,143 +534,18 @@ export default function ScanDetailPage() {
                   canOpenCustom={scan.status === "COMPLETED" || scan.status === "STOPPED"}
                   onOpenCustom={() => setCustomReportOpen(true)}
                 />
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      className="h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
-                    >
-                      <FileDown className="h-3.5 w-3.5" />
-                      Export
-                      <ChevronDown className="h-3 w-3" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="end"
-                    className="min-w-[16rem] max-h-[26rem] overflow-y-auto"
-                  >
-                    <DropdownMenuLabel>PDF by section</DropdownMenuLabel>
-                    <DropdownMenuItem
-                      className="cursor-pointer"
-                      onClick={() => openPdfExport([])}
-                    >
-                      <FileDown className="mr-2 h-4 w-4" aria-hidden />
-                      All sections
-                      {exportSections.length === 0 ? (
-                        <Check className="ml-auto h-4 w-4" aria-hidden />
-                      ) : null}
-                    </DropdownMenuItem>
-                    {exportableSections.map((section) => (
-                      <DropdownMenuCheckboxItem
-                        key={section.id}
-                        checked={exportSections.includes(section.id)}
-                        onCheckedChange={(checked) =>
-                          toggleExportSection(section.id, checked)
-                        }
-                        onSelect={(event) => event.preventDefault()}
-                        className="cursor-pointer text-xs"
-                      >
-                        {section.title}
-                        <span className="ml-auto text-muted-foreground text-xs">
-                          {section.total}
-                        </span>
-                      </DropdownMenuCheckboxItem>
-                    ))}
-                    <DropdownMenuItem
-                      className="cursor-pointer text-foreground"
-                      disabled={exportSections.length === 0}
-                      onClick={() => openPdfExport(exportSections)}
-                    >
-                      <Download className="mr-2 h-4 w-4" aria-hidden />
-                      Export selected sections
-                    </DropdownMenuItem>
-                    {scan.status === "COMPLETED" && (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuLabel>Software bill of materials</DropdownMenuLabel>
-                        <DropdownMenuItem
-                          className="cursor-pointer"
-                          onClick={() =>
-                            window.open(`/api/scans/${scanId}/artifacts/cyclonedx`, "_blank")
-                          }
-                        >
-                          <FileText className="mr-2 h-4 w-4" aria-hidden />
-                          SBOM (CycloneDX)
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          className="cursor-pointer"
-                          onClick={() =>
-                            window.open(`/api/scans/${scanId}/artifacts/spdx`, "_blank")
-                          }
-                        >
-                          <FileText className="mr-2 h-4 w-4" aria-hidden />
-                          SBOM (SPDX)
-                        </DropdownMenuItem>
-                        {artifactTypes.includes("VEX_OPENVEX") && (
-                          <DropdownMenuItem
-                            className="cursor-pointer"
-                            onClick={() =>
-                              window.open(`/api/scans/${scanId}/artifacts/openvex`, "_blank")
-                            }
-                          >
-                            <FileText className="mr-2 h-4 w-4" aria-hidden />
-                            VEX (OpenVEX)
-                          </DropdownMenuItem>
-                        )}
-                        {artifactTypes.includes("VEX_CYCLONEDX") && (
-                          <DropdownMenuItem
-                            className="cursor-pointer"
-                            onClick={() =>
-                              window.open(`/api/scans/${scanId}/artifacts/cyclonedx-vex`, "_blank")
-                            }
-                          >
-                            <FileText className="mr-2 h-4 w-4" aria-hidden />
-                            VEX (CycloneDX)
-                          </DropdownMenuItem>
-                        )}
-                        {artifactTypes.includes("SIGNATURE") && (
-                          <>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuLabel>Signatures</DropdownMenuLabel>
-                            <DropdownMenuItem
-                              className="cursor-pointer"
-                              onClick={() =>
-                                window.open(`/api/scans/${scanId}/artifacts/signature`, "_blank")
-                              }
-                            >
-                              <FileSignature className="mr-2 h-4 w-4" aria-hidden />
-                              Signature file
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              className="cursor-pointer"
-                              disabled={verifying}
-                              onClick={() => void verifySignatures()}
-                            >
-                              <ShieldCheck className="mr-2 h-4 w-4" aria-hidden />
-                              {verifying ? "Verifying…" : "Verify signatures"}
-                            </DropdownMenuItem>
-                          </>
-                        )}
-                        {/* The full AI reasoning trace, when an AI scanner produced
-                            one (the live tails persist under __reasoning__). */}
-                        {reasoningTails(
-                          scan.scannerProgress as Record<string, unknown> | null,
-                        ) && (
-                          <>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              className="cursor-pointer"
-                              onClick={openReasoning}
-                            >
-                              <Sparkles className="mr-2 h-4 w-4" aria-hidden />
-                              View AI reasoning
-                            </DropdownMenuItem>
-                          </>
-                        )}
-                      </>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <ScanExportMenu
+                  scan={scan}
+                  scanId={scanId}
+                  exportSections={exportSections}
+                  exportableSections={exportableSections}
+                  toggleExportSection={toggleExportSection}
+                  openPdfExport={openPdfExport}
+                  artifactTypes={artifactTypes}
+                  verifying={verifying}
+                  verifySignatures={verifySignatures}
+                  openReasoning={openReasoning}
+                />
               </div>
             )}
             {canDelete && (
@@ -860,403 +568,54 @@ export default function ScanDetailPage() {
 
       {/* Progress bar for active scans */}
       {isActive && (
-        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm dark:border-border/50">
-          <div className="px-5 py-5 sm:px-6">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="flex h-6 w-6 items-center justify-center rounded-md bg-accent dark:bg-muted/40">
-                    <div className="h-3 w-3 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
-                  </div>
-                  <span className="text-sm font-semibold text-foreground">
-                    {isPaused ? "Scan paused" : "Scanning..."}
-                  </span>
-                </div>
-                <span className="text-xs font-medium text-foreground">
-                  {etaInfo?.etaText}
-                </span>
-              </div>
-              <Progress
-                value={computeScanProgress(scan.scannerProgress, scan.status)}
-                className="h-2 [&>div]:bg-primary"
-              />
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                {etaInfo?.elapsedText && (
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="h-3 w-3" aria-hidden />
-                    {etaInfo.elapsedText}
-                  </span>
-                )}
-                {etaInfo?.fileProgressText && (
-                  <span className="inline-flex items-center gap-1">
-                    <Timer className="h-3 w-3" aria-hidden />
-                    {etaInfo.fileProgressText}
-                  </span>
-                )}
-              </div>
-              {scan.scannerProgress &&
-                Object.keys(scan.scannerProgress).length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {Object.entries(
-                      scan.scannerProgress as Record<
-                        string,
-                        {
-                          status: string;
-                          findingsCount: number;
-                          filesCompleted?: number;
-                          filesTotal?: number;
-                        }
-                      >,
-                    )
-                      // __reasoning__ and __stats__ are reserved stores, not scanners.
-                      .filter(([name]) => isScannerProgressKey(name))
-                      .map(([name, info]) => (
-                      <Badge
-                        key={name}
-                        variant={info.status === "DONE" ? "default" : "secondary"}
-                        className={cn(
-                          "gap-1.5 text-xs font-medium",
-                          info.status === "DONE"
-                            ? "bg-chatcn-green-bg text-chatcn-green hover:bg-chatcn-green-bg"
-                            : "bg-accent text-foreground dark:bg-muted/30",
-                        )}
-                      >
-                        {info.status === "DONE" ? (
-                          <>
-                            <Check className="h-3 w-3 shrink-0" aria-hidden />
-                            <span>{name}</span>
-                          </>
-                        ) : (
-                          <span>
-                            {name}{info.filesTotal ? ` (${info.filesCompleted ?? 0}/${info.filesTotal})` : ""}
-                          </span>
-                        )}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-              {/* Live model reasoning: what each AI scanner is thinking, as it
-                  streams. Only shown when a reasoning model actually emitted
-                  tokens, so non-reasoning scans are unaffected. */}
-              {(() => {
-                const tails = reasoningTails(
-                  scan.scannerProgress as Record<string, unknown> | null,
-                );
-                if (!tails) return null;
-                return (
-                  <div className="mt-1 space-y-2 rounded-xl border border-border bg-card p-3 shadow-xs">
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
-                      <Sparkles className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-                      Model thinking
-                    </div>
-                    <p className="text-[11px] leading-snug text-muted-foreground">
-                      The latest thought is at the bottom (it streams like a log).
-                      Each AI scanner reviews files in parallel, so the text can
-                      jump between files; the clean, per-finding reasoning is in
-                      the scan&apos;s AI report.
-                    </p>
-                    {Object.entries(tails).map(([name, text]) => (
-                      // Open by default (the feed was always visible) and kept
-                      // scrolled to the newest line, as before. The scanner name
-                      // replaces the elapsed-time label, which would be wrong
-                      // for a page opened mid-scan or after it finished.
-                      <Reasoning
-                        key={name}
-                        text={text}
-                        state={isActive ? "streaming" : "done"}
-                        label={name}
-                        defaultOpen
-                        stickToBottom
-                        className="break-words"
-                      />
-                    ))}
-                  </div>
-                );
-              })()}
-            </div>
-          </div>
-        </div>
+        <ScanProgressPanel
+          scan={scan}
+          isActive={isActive}
+          isPaused={isPaused}
+          etaInfo={etaInfo}
+        />
       )}
 
       {/* Summary Cards: each one filters the findings below */}
       {(hasReportableFindings || isActive) && (
-        <div
-          className={cn(
-            "grid grid-cols-2 gap-3 lg:gap-4",
-            scan.infoCount > 0 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4",
-          )}
-        >
-          {SEVERITY_CARDS.filter((c) => c.key !== "INFO" || scan.infoCount > 0).map((c) => {
-            const count = scan[c.countKey];
-            const active = severityFilter === c.key;
-            const Icon = c.icon;
-            return (
-              <button
-                key={c.key}
-                type="button"
-                aria-pressed={active}
-                title={active ? "Show all severities" : `Show only ${c.label.toLowerCase()} findings`}
-                onClick={() => {
-                  setSeverityFilter(active ? "all" : c.key);
-                  document.getElementById("scan-findings")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-                className={cn(
-                  "rounded-xl border bg-card p-4 text-left shadow-xs transition-shadow hover:shadow-chatcn-sm-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  c.tone,
-                  active && "ring-2 ring-offset-1 ring-offset-background",
-                  active && c.ring,
-                  severityFilter !== "all" && !active && "opacity-60 hover:opacity-100",
-                )}
-              >
-                <div className="flex items-center gap-2">
-                  <div className={cn("flex h-7 w-7 items-center justify-center rounded-lg", c.iconBg)}>
-                    <Icon className={cn("h-3.5 w-3.5", c.text)} />
-                  </div>
-                  <span className={cn("text-xs font-semibold", c.text)}>{c.label}</span>
-                </div>
-                <p className={cn("mt-2 text-2xl font-bold tabular-nums", c.text)}>{count}</p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
-                  {count > 0 ? c.action : "None found"}
-                </p>
-              </button>
-            );
-          })}
-        </div>
+        <SeveritySummaryCards
+          scan={scan}
+          severityFilter={severityFilter}
+          setSeverityFilter={setSeverityFilter}
+        />
       )}
 
       {/* Auto-resolved banner */}
-      {scan.status === "COMPLETED" && (scan as { autoResolvedCount?: number }).autoResolvedCount ? (
-        <div className="flex items-center gap-3 rounded-xl border border-chatcn-green-border bg-chatcn-green-bg px-5 py-3 text-sm text-chatcn-green">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-chatcn-green-bg">
-            <Check className="h-3.5 w-3.5 text-chatcn-green" />
-          </div>
-          <span className="font-medium">
-            <span className="font-bold">{(scan as { autoResolvedCount?: number }).autoResolvedCount}</span>
-            {" "}previously-open{" "}
-            {(scan as { autoResolvedCount?: number }).autoResolvedCount === 1 ? "finding was" : "findings were"}{" "}
-            auto-resolved — no longer detected in this scan.
-          </span>
-        </div>
-      ) : null}
+      <AutoResolvedBanner scan={scan} />
 
       {/* Findings */}
       {(hasReportableFindings || isActive) && (
-        <div
-          id="scan-findings"
-          tabIndex={-1}
-          className="scroll-mt-24 outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring min-w-0 w-full"
-        >
-          <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-            <div className="border-b border-border px-5 py-4 sm:px-6">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-3">
-                  <h2 className="text-lg font-bold text-foreground">
-                    Findings
-                  </h2>
-                  <span className="inline-flex items-center rounded-md bg-muted px-2.5 py-0.5 text-sm font-semibold text-foreground dark:bg-muted/40">
-                    {visibleFindingCount}
-                  </span>
-                  {scan.status === "COMPLETED" && (scan as { newFindingCount?: number }).newFindingCount ? (
-                    <button
-                      type="button"
-                      onClick={() => setNewOnlyFilter((v) => !v)}
-                      className={cn(
-                        "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold transition-colors",
-                        newOnlyFilter
-                          ? "bg-primary text-primary-foreground"
-                          : "border border-border bg-muted text-foreground hover:bg-accent dark:bg-muted/30",
-                      )}
-                    >
-                      {(scan as { newFindingCount?: number }).newFindingCount} new
-                    </button>
-                  ) : null}
-                  {/* False-positive findings are hidden from the scan UI to
-                      keep it clean for customers; they remain in the DB and
-                      reports for audit. */}
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {(severityFilter !== "all" || newOnlyFilter) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSeverityFilter("all");
-                        setNewOnlyFilter(false);
-                      }}
-                      className="text-xs font-medium text-foreground hover:underline"
-                    >
-                      Clear filters
-                    </button>
-                  )}
-                  <Select value={severityFilter} onValueChange={setSeverityFilter}>
-                    <SelectTrigger className="h-8 w-full border-border bg-card text-xs sm:w-[130px]">
-                      <SelectValue placeholder="Severity" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Severities</SelectItem>
-                      <SelectItem value="CRITICAL">Critical</SelectItem>
-                      <SelectItem value="HIGH">High</SelectItem>
-                      <SelectItem value="MEDIUM">Medium</SelectItem>
-                      <SelectItem value="LOW">Low</SelectItem>
-                      <SelectItem value="INFO">Info</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="h-8 w-full border-border bg-card text-xs sm:w-[130px]">
-                      <SelectValue placeholder="Sort" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="severity">By Severity</SelectItem>
-                      <SelectItem value="risk">By Risk Score</SelectItem>
-                      <SelectItem value="file">By File</SelectItem>
-                      <SelectItem value="recent">Most Recent</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              {findingSections.length > 0 && (
-                <div className="mt-4">
-                  <Tabs value={activeSection} onValueChange={setActiveSection}>
-                    <TabsList className="w-full justify-start gap-1 rounded-none border-0 bg-transparent p-0">
-                      {findingSections.map(
-                        ({ id, title, total }) => (
-                          <TabsTrigger
-                            key={id}
-                            value={id}
-                            className="rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium data-[state=active]:border-border data-[state=active]:bg-muted data-[state=active]:text-foreground dark:data-[state=active]:border-border dark:data-[state=active]:bg-muted/30 dark:data-[state=active]:text-foreground"
-                          >
-                            {title}
-                            {/* Always the scan-wide total for this category.
-                                Selecting the tab fetches that scanner's findings
-                                from the server, so the table shows all of them
-                                regardless of the page limit or severity sort. */}
-                            <span className="ml-1.5 rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">
-                              {total}
-                            </span>
-                          </TabsTrigger>
-                        ),
-                      )}
-                    </TabsList>
-                  </Tabs>
-                </div>
-              )}
-            <div className="px-0 sm:px-0">
-              <RemediationRunsStrip scanId={scanId} />
-              {findingSections.length === 0 ? (
-                <FindingsTable
-                  findings={visibleFindings}
-                  fixPrSource={fixPrSource}
-                  scanId={scanId}
-                  onSelect={(f) =>
-                    setSelectedFinding((prev) => nextFindingSelection(prev, f))
-                  }
-                  selectedId={selectedFinding?.id as string}
-                  onBulkStatusChange={() => refreshFindings()}
-                  renderExpanded={(finding) => (
-                    <FindingDetailInline
-                      finding={finding}
-                      sourceContext={
-                        scan
-                          ? {
-                              scanId: scan.id,
-                              sourceType: scan.sourceType,
-                              repoUrl: scan.project?.repoUrl ?? null,
-                              scanSourceRef: scan.sourceRef ?? null,
-                              defaultBranch: scan.project?.defaultBranch ?? "main",
-                              branch: scan.branch ?? null,
-                              commitSha: scan.commitSha ?? null,
-                            }
-                          : undefined
-                      }
-                      onStatusChange={() => refreshFindings()}
-                    />
-                  )}
-                />
-              ) : (
-                <Tabs value={activeSection} onValueChange={setActiveSection}>
-                  {findingSections.map((section) => (
-                    <TabsContent key={section.id} value={section.id}>
-                      <FindingsTable
-                        findings={section.findings}
-                        fixPrSource={fixPrSource}
-                  scanId={scanId}
-                        onSelect={(f) =>
-                          setSelectedFinding((prev) =>
-                            nextFindingSelection(prev, f),
-                          )
-                        }
-                        selectedId={selectedFinding?.id as string}
-                        onBulkStatusChange={() => refreshFindings()}
-                        renderExpanded={(finding) => (
-                          <FindingDetailInline
-                            finding={finding}
-                            sourceContext={
-                              scan
-                                ? {
-                                    scanId: scan.id,
-                                    sourceType: scan.sourceType,
-                                    repoUrl: scan.project?.repoUrl ?? null,
-                                    scanSourceRef: scan.sourceRef ?? null,
-                                    defaultBranch:
-                                      scan.project?.defaultBranch ?? "main",
-                                    branch: scan.branch ?? null,
-                                    commitSha: scan.commitSha ?? null,
-                                  }
-                                : undefined
-                            }
-                            onStatusChange={() => refreshFindings()}
-                          />
-                        )}
-                      />
-                    </TabsContent>
-                  ))}
-                </Tabs>
-              )}
-            </div>
-          </div>
-        </div>
-        </div>
+        <FindingsSection
+          scan={scan}
+          scanId={scanId}
+          visibleFindingCount={visibleFindingCount}
+          newOnlyFilter={newOnlyFilter}
+          setNewOnlyFilter={setNewOnlyFilter}
+          severityFilter={severityFilter}
+          setSeverityFilter={setSeverityFilter}
+          sortBy={sortBy}
+          setSortBy={setSortBy}
+          findingSections={findingSections}
+          activeSection={activeSection}
+          setActiveSection={setActiveSection}
+          visibleFindings={visibleFindings}
+          fixPrSource={fixPrSource}
+          selectedFinding={selectedFinding}
+          setSelectedFinding={setSelectedFinding}
+          refreshFindings={refreshFindings}
+        />
       )}
 
       {/* What the compiled-code scan decompiled and skipped */}
       {!isActive && <CompiledCodeSummary scannerProgress={scan.scannerProgress} />}
       {!isActive && <AgentScanSummary scannerProgress={scan.scannerProgress} />}
 
-      {/* Error / stop details */}
-      {scan.errorMessage &&
-        (scan.status === "FAILED" || scan.status === "CANCELLED") && (
-        <div className="overflow-hidden rounded-xl border border-red-200 bg-red-50 dark:border-red-900/40 dark:bg-red-950/20">
-          <div className="flex items-start gap-3 px-5 py-5 sm:px-6">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-100 dark:bg-red-900/40">
-              <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400" />
-            </div>
-            <div className="space-y-2 min-w-0">
-              <span className="text-sm font-semibold text-red-700 dark:text-red-400">
-                {scan.status === "FAILED" ? "Scan failed" : "Scan cancelled"}
-              </span>
-              <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap break-words">
-                {scan.errorMessage}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* A completed scan whose AI analysis could not run (provider refused) */}
-      {scan.errorMessage && scan.status === "COMPLETED" && (
-        <div className="overflow-hidden rounded-xl border border-amber-300 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/20">
-          <div className="flex items-start gap-3 px-5 py-5 sm:px-6">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/40">
-              <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-            </div>
-            <div className="space-y-2 min-w-0">
-              <span className="text-sm font-semibold text-amber-800 dark:text-amber-300">Incomplete scan</span>
-              <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap break-words">
-                {scan.errorMessage}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
+      <ScanErrorBanners scan={scan} />
 
       {/* AI Triage Chat — shown when scan is complete */}
       {scan.status === "COMPLETED" && <ScanTriageChat scanId={scanId} />}
@@ -1271,356 +630,14 @@ export default function ScanDetailPage() {
       />
 
       {/* AI reasoning shown inline instead of a raw download. */}
-      <Dialog open={reasoningOpen} onOpenChange={setReasoningOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>AI reasoning</DialogTitle>
-          </DialogHeader>
-          <p className="text-xs text-muted-foreground">
-            How the AI scanners reached their findings — the full trace per scanner.
-          </p>
-          <div className="mt-2 rounded-md border border-border bg-chatcn-bg-subtle p-4">
-            {reasoningLoading ? (
-              <p className="text-sm text-muted-foreground">Loading…</p>
-            ) : reasoningError ? (
-              <p className="text-sm text-red-600">{reasoningError}</p>
-            ) : (
-              <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-foreground">
-                {reasoningText || "No reasoning trace was recorded for this scan."}
-              </pre>
-            )}
-          </div>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                window.open(`/api/scans/${scanId}/artifacts/ai-reasoning`, "_blank")
-              }
-            >
-              Download .md
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <AiReasoningDialog
+        scanId={scanId}
+        reasoningOpen={reasoningOpen}
+        setReasoningOpen={setReasoningOpen}
+        reasoningLoading={reasoningLoading}
+        reasoningError={reasoningError}
+        reasoningText={reasoningText}
+      />
     </div>
-  );
-}
-
-function formatDuration(seconds: number): string {
-  if (seconds < 60) return `${seconds}s`;
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  if (m < 60) return s > 0 ? `${m}m ${s}s` : `${m}m`;
-  const h = Math.floor(m / 60);
-  const rm = m % 60;
-  return rm > 0 ? `${h}h ${rm}m` : `${h}h`;
-}
-
-function computeEta(
-  startedAt: string | null | undefined,
-  scannerProgress:
-    | Record<
-        string,
-        {
-          status: string;
-          filesCompleted?: number;
-          filesTotal?: number;
-        }
-      >
-    | null
-    | undefined,
-  status: string,
-  nowMs: number,
-): {
-  elapsedText: string | null;
-  etaText: string;
-  fileProgressText: string | null;
-} {
-  // Elapsed time
-  const started = startedAt ? new Date(startedAt).getTime() : 0;
-  const elapsedSec = started > 0 ? Math.max(0, Math.floor((nowMs - started) / 1000)) : 0;
-  const elapsedText = elapsedSec > 0 ? `Elapsed: ${formatDuration(elapsedSec)}` : null;
-
-  // Aggregate file progress across all scanners
-  let totalFiles = 0;
-  let completedFiles = 0;
-  if (scannerProgress) {
-    for (const s of Object.values(scannerProgress)) {
-      if (s.filesTotal && s.filesTotal > 0) {
-        totalFiles += s.filesTotal;
-        completedFiles += s.status === "DONE" ? s.filesTotal : (s.filesCompleted ?? 0);
-      }
-    }
-  }
-  const fileProgressText =
-    totalFiles > 0 ? `${completedFiles} / ${totalFiles} files scanned` : null;
-
-  // ETA calculation
-  if (status === "QUEUED") {
-    return { elapsedText, etaText: "Waiting in queue...", fileProgressText };
-  }
-  if (status === "PAUSED") {
-    return { elapsedText, etaText: "PAUSED", fileProgressText };
-  }
-
-  const progress = computeScanProgress(scannerProgress, status);
-
-  // Don't show ETA until we have enough data (>10% progress and >15s elapsed)
-  if (progress <= 10 || elapsedSec < 15) {
-    return { elapsedText, etaText: "Estimating...", fileProgressText };
-  }
-
-  // Prevent division by zero and near-completion edge cases
-  if (progress >= 99) {
-    return { elapsedText, etaText: "Almost done...", fileProgressText };
-  }
-
-  const progressFraction = progress / 100;
-  // Formula: if we're at P% done in E seconds,
-  // remaining time = E * (1 - P) / P
-  const remainingSec = Math.round((elapsedSec * (1 - progressFraction)) / progressFraction);
-
-  // Clamp to reasonable values
-  if (remainingSec < 0) {
-    return { elapsedText, etaText: "Almost done...", fileProgressText };
-  }
-
-  if (remainingSec < 60) {
-    return { elapsedText, etaText: "< 1 min remaining", fileProgressText };
-  }
-
-  return {
-    elapsedText,
-    etaText: `~${formatDuration(remainingSec)} remaining`,
-    fileProgressText,
-  };
-}
-
-function formatScanMetadataLine(scan: {
-  sourceType: string;
-  sourceRef?: string | null;
-  branch?: string | null;
-  commitSha?: string | null;
-  prNumber?: number | null;
-  createdAt: string;
-  filesScanned?: number | null;
-  depsScanned?: number | null;
-  scannerProgress?: unknown;
-}): string {
-  const parts: string[] = [];
-  if (scan.sourceType === "SVN_CHECKOUT") {
-    if (scan.sourceRef) parts.push(`SVN: ${scan.sourceRef}`);
-    if (scan.commitSha) parts.push(`Rev: ${scan.commitSha}`);
-  } else {
-    if (scan.prNumber) parts.push(`PR #${scan.prNumber}`);
-    if (scan.branch) parts.push(`Branch: ${scan.branch}`);
-    if (scan.commitSha)
-      parts.push(`Commit: ${scan.commitSha.substring(0, 8)}`);
-  }
-  parts.push(`Created: ${new Date(scan.createdAt).toLocaleString()}`);
-  if (scan.filesScanned)
-    parts.push(
-      `${scan.filesScanned.toLocaleString()} file${scan.filesScanned === 1 ? "" : "s"} scanned`,
-    );
-  const linesScanned = scanLinesScanned(
-    scan.scannerProgress as Record<string, unknown> | null | undefined,
-  );
-  if (linesScanned)
-    parts.push(
-      `${linesScanned.toLocaleString()} line${linesScanned === 1 ? "" : "s"} scanned`,
-    );
-  if (scan.depsScanned)
-    parts.push(`${scan.depsScanned.toLocaleString()} deps`);
-  return parts.join(" · ");
-}
-
-type ReportFormat = "pdf" | "html" | "csv";
-
-const FORMAT_META: Record<ReportFormat, { label: string; icon: typeof FileText }> = {
-  pdf: { label: "PDF", icon: FileText },
-  html: { label: "HTML", icon: Globe },
-  csv: { label: "CSV", icon: FileSpreadsheet },
-};
-
-type ReportOption = {
-  key: string;
-  title: string;
-  audience: string;
-  description: string;
-  icon: typeof FileText;
-  tone: string;
-  formats: ReportFormat[];
-  url: (fmt: ReportFormat) => string;
-};
-
-const AUDIENCE_TAG =
-  "rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground";
-
-function FormatChip({ format, onSelect }: { format: ReportFormat; onSelect: () => void }) {
-  const { label, icon: Icon } = FORMAT_META[format];
-  return (
-    <DropdownMenuItem
-      onSelect={onSelect}
-      className="h-7 gap-1.5 rounded-md border border-border bg-card px-2.5 py-0 text-xs font-medium text-foreground shadow-xs data-[highlighted]:border-border data-[highlighted]:bg-muted data-[highlighted]:text-foreground"
-    >
-      <Icon className="size-3.5" />
-      {label}
-    </DropdownMenuItem>
-  );
-}
-
-function ReportCard({ option }: { option: ReportOption }) {
-  const Icon = option.icon;
-  return (
-    <div className="flex gap-3 rounded-lg p-3 transition-colors hover:bg-muted">
-      <div
-        className={cn(
-          "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset",
-          option.tone,
-        )}
-      >
-        <Icon className="size-4" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-sm font-semibold text-foreground">
-            {option.title}
-          </span>
-          <span className={AUDIENCE_TAG}>{option.audience}</span>
-        </div>
-        <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
-          {option.description}
-        </p>
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {option.formats.map((fmt) => (
-            <FormatChip
-              key={fmt}
-              format={fmt}
-              onSelect={() => window.open(option.url(fmt), "_blank")}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ReportsMenu({
-  scanId,
-  canOpenCompliance,
-  onOpenCompliance,
-  canOpenCustom,
-  onOpenCustom,
-}: {
-  scanId: string;
-  canOpenCompliance: boolean;
-  onOpenCompliance: () => void;
-  canOpenCustom: boolean;
-  onOpenCustom: () => void;
-}) {
-  const downloadable: ReportOption[] = [
-    {
-      key: "developer",
-      title: "Developer report",
-      audience: "For engineers",
-      description: "Full technical findings with repro steps, impact and fixes.",
-      icon: Code2,
-      tone: "bg-muted text-foreground ring-border dark:bg-muted/50",
-      formats: ["pdf", "html", "csv"],
-      url: (fmt) => `/api/scans/${scanId}/findings/export?format=${fmt}`,
-    },
-    {
-      key: "executive",
-      title: "Executive report",
-      audience: "For leadership",
-      description: "Risk posture, top business risks and a remediation roadmap.",
-      icon: BarChart3,
-      tone: "bg-amber-50 text-amber-600 ring-amber-100 dark:bg-amber-950/40 dark:text-amber-400 dark:ring-amber-900",
-      formats: ["pdf", "html"],
-      url: (fmt) => `/api/scans/${scanId}/reports/executive?format=${fmt}`,
-    },
-  ];
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          className="group h-8 gap-1.5 border-border px-2.5 text-xs text-muted-foreground data-[state=open]:border-border data-[state=open]:bg-muted data-[state=open]:text-foreground"
-        >
-          <Download className="h-3.5 w-3.5" />
-          Reports
-          <ChevronDown className="h-3 w-3 opacity-70 transition-transform duration-150 group-data-[state=open]:rotate-180" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        sideOffset={6}
-        className="w-[min(380px,calc(100vw-2rem))] rounded-xl p-0 shadow-lg"
-      >
-        <div className="border-b border-border px-4 py-3">
-          <p className="text-sm font-semibold text-foreground">
-            Download reports
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Pick the audience, then a format. Opens in a new tab.
-          </p>
-        </div>
-        <div className="space-y-0.5 p-1.5">
-          {downloadable.map((opt) => (
-            <ReportCard key={opt.key} option={opt} />
-          ))}
-        </div>
-        <DropdownMenuSeparator className="m-0" />
-        <div className="p-1.5">
-          <DropdownMenuItem
-            disabled={!canOpenCompliance}
-            onSelect={onOpenCompliance}
-            className="group items-start gap-3 rounded-lg p-3 data-[highlighted]:bg-chatcn-green-bg"
-          >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-chatcn-green-bg text-chatcn-green ring-1 ring-inset ring-chatcn-green-border">
-              <ClipboardCheck className="size-4" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="text-sm font-semibold text-foreground">
-                  Compliance report
-                </span>
-                <span className={AUDIENCE_TAG}>For auditors</span>
-              </div>
-              <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
-                {canOpenCompliance
-                  ? "Map findings to ISO 27001, SOC 2, PCI DSS and more, then export PDF / HTML."
-                  : "Available once the scan has completed."}
-              </p>
-            </div>
-            <ArrowUpRight className="mt-0.5 size-4 text-muted-foreground transition-transform group-data-[highlighted]:-translate-y-0.5 group-data-[highlighted]:translate-x-0.5 group-data-[highlighted]:text-chatcn-green" />
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={!canOpenCustom}
-            onSelect={onOpenCustom}
-            className="group items-start gap-3 rounded-lg p-3 data-[highlighted]:bg-chatcn-purple-bg"
-          >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-chatcn-purple-bg text-chatcn-purple ring-1 ring-inset ring-chatcn-purple-border">
-              <Sparkles className="size-4" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="text-sm font-semibold text-foreground">
-                  Custom report…
-                </span>
-                <span className={AUDIENCE_TAG}>Your template</span>
-              </div>
-              <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
-                {canOpenCustom
-                  ? "AI fills one of your organization's report templates with this scan's data."
-                  : "Available once the scan has finished."}
-              </p>
-            </div>
-          </DropdownMenuItem>
-        </div>
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }

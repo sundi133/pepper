@@ -174,6 +174,7 @@ export default function ScanDetailPage() {
     findings,
     scannerCounts,
     pagination,
+    falsePositiveCount,
     refresh: refreshFindings,
   } = useFindings(
     scanId,
@@ -608,6 +609,7 @@ export default function ScanDetailPage() {
           selectedFinding={selectedFinding}
           setSelectedFinding={setSelectedFinding}
           refreshFindings={refreshFindings}
+          falsePositiveCount={falsePositiveCount}
         />
       )}
 

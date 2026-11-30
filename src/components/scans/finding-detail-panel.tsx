@@ -221,6 +221,8 @@ type FindingDetailInlineProps = {
   finding: Finding | null;
   onStatusChange?: (findingId: string, status: string) => void;
   sourceContext?: FindingScanSourceContext;
+  /** Optional content above the report (the inbox's AI evidence). Omitted = unchanged output. */
+  summary?: ReactNode;
 };
 
 interface FindingReport {
@@ -2960,6 +2962,7 @@ export function FindingDetailInline({
   finding,
   onStatusChange,
   sourceContext,
+  summary,
 }: FindingDetailInlineProps) {
   if (!finding) return null;
 
@@ -3058,6 +3061,7 @@ export function FindingDetailInline({
       </div>
 
       <div className="min-w-0 flex-1 overflow-y-auto space-y-5 p-4 sm:p-5">
+        {summary}
         <FindingReportSections finding={finding} sourceContext={sourceContext} />
       </div>
     </div>

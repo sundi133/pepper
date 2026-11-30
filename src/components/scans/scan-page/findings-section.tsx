@@ -1,6 +1,7 @@
 "use client";
 
-import type { Dispatch, SetStateAction } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
+import { Inbox, Table2 } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -16,9 +17,28 @@ import { nextFindingSelection } from "@/lib/create-scan-validation";
 import type { groupFindingsBySection } from "@/lib/finding-sections";
 import type { FixPrScanSourceContext } from "@/lib/open-fix-pr-client";
 import { cn } from "@/lib/utils";
+import { FindingsInbox } from "./findings-inbox";
 import type { Finding, ScanData } from "./types";
 
-/** The findings card: counts, filters, category tabs and the findings table. */
+type FindingsView = "table" | "inbox";
+const VIEW_STORAGE_KEY = "pepper.findingsView";
+
+/** The view the user last chose in this browser; the table unless they picked the inbox. */
+function savedFindingsView(): FindingsView {
+  try {
+    return typeof window !== "undefined" && window.localStorage.getItem(VIEW_STORAGE_KEY) === "inbox"
+      ? "inbox"
+      : "table";
+  } catch {
+    return "table"; // storage blocked (privacy mode): use the default
+  }
+}
+
+/**
+ * The findings card: counts, filters, category tabs, then either the findings
+ * table (default) or the inbox view. Both views use the same findings, filters
+ * and refresh.
+ */
 export function FindingsSection({
   scan,
   scanId,
@@ -37,6 +57,7 @@ export function FindingsSection({
   selectedFinding,
   setSelectedFinding,
   refreshFindings,
+  falsePositiveCount,
 }: {
   scan: ScanData;
   scanId: string;
@@ -55,7 +76,24 @@ export function FindingsSection({
   selectedFinding: Finding | null;
   setSelectedFinding: Dispatch<SetStateAction<Finding | null>>;
   refreshFindings: () => unknown;
+  falsePositiveCount: number;
 }) {
+  const [view, setView] = useState<FindingsView>(savedFindingsView);
+  const chooseView = (next: FindingsView) => {
+    setView(next);
+    try {
+      window.localStorage.setItem(VIEW_STORAGE_KEY, next);
+    } catch {
+      /* storage blocked: the choice lasts for this page only */
+    }
+  };
+  // The inbox shows what the table shows: the active category's findings, or
+  // all of them when the scan has no categories.
+  const inboxFindings =
+    findingSections.length === 0
+      ? visibleFindings
+      : (findingSections.find((section) => section.id === activeSection)?.findings ?? []);
+
   return (
     <div
       id="scan-findings"
@@ -127,6 +165,26 @@ export function FindingsSection({
                   <SelectItem value="recent">Most Recent</SelectItem>
                 </SelectContent>
               </Select>
+              <div role="group" aria-label="Findings view" className="flex h-8 items-center rounded-md border border-border p-0.5">
+                {([
+                  ["table", "Table", Table2],
+                  ["inbox", "Inbox", Inbox],
+                ] as const).map(([value, label, Icon]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={view === value}
+                    onClick={() => chooseView(value)}
+                    className={cn(
+                      "inline-flex h-full items-center gap-1 rounded px-2 text-xs font-medium transition-colors",
+                      view === value ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden />
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
           {findingSections.length > 0 && (
@@ -157,7 +215,14 @@ export function FindingsSection({
           )}
         <div className="px-0 sm:px-0">
           <RemediationRunsStrip scanId={scanId} />
-          {findingSections.length === 0 ? (
+          {view === "inbox" ? (
+            <FindingsInbox
+              findings={inboxFindings}
+              falsePositiveCount={falsePositiveCount}
+              sourceContext={fixPrSource}
+              onStatusChange={() => refreshFindings()}
+            />
+          ) : findingSections.length === 0 ? (
             <FindingsTable
               findings={visibleFindings}
               fixPrSource={fixPrSource}

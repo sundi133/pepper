@@ -129,7 +129,7 @@ export function RegisterForm({ captchaSiteKey }: { captchaSiteKey: string }) {
         </div>
 
         <div className="flex flex-col items-center justify-center px-4 py-16 sm:px-6">
-          <Card className="w-full max-w-md border-border/60 shadow-lg">
+          <Card className="w-full max-w-md border-border/60 shadow-xs">
             <CardHeader className="space-y-1 text-center">
               <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/25">
                 <UserPlus className="h-6 w-6" aria-hidden />

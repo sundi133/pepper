@@ -122,7 +122,7 @@ function Row({ item, tab }: { item: CompareItem; tab: TabKey }) {
             href={item.fixedBy.prUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 font-medium text-emerald-700 hover:underline dark:text-emerald-300"
+            className="inline-flex items-center gap-1 rounded-md bg-chatcn-green/10 px-1.5 py-0.5 font-medium text-chatcn-green hover:underline"
           >
             AI fix {item.fixedBy.prNumber ? `#${item.fixedBy.prNumber}` : "PR"}
             <ExternalLink className="h-3 w-3" aria-hidden />
@@ -218,7 +218,7 @@ export function ScanCompare({
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-border/70 bg-card px-4 py-4">
               <p className="text-xs text-muted-foreground">Fixed</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">{counts.fixed}</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums text-chatcn-green">{counts.fixed}</p>
               <p className="text-xs text-muted-foreground">
                 {counts.fixedByAi ? `${counts.fixedByAi} by AI fix PRs` : "no longer detected"}
               </p>
@@ -286,7 +286,7 @@ export function ScanCompare({
             <div className="space-y-5">
               <div className="rounded-xl border border-border/70 bg-card px-4 py-3">
                 <table className="w-full text-xs">
-                  <caption className="pb-2 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  <caption className="pb-2 text-left text-[11px] font-medium text-muted-foreground">
                     By severity
                   </caption>
                   <thead className="text-muted-foreground">
@@ -316,7 +316,7 @@ export function ScanCompare({
               </div>
               {!!data.byFile?.length && (
                 <div className="rounded-xl border border-border/70 bg-card px-4 py-3">
-                  <p className="pb-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Most changed files</p>
+                  <p className="pb-2 text-[11px] font-medium text-muted-foreground">Most changed files</p>
                   <ul className="space-y-1.5 text-xs">
                     {data.byFile.slice(0, 6).map((f) => (
                       <li key={f.filePath} className="flex items-center justify-between gap-3">
@@ -324,7 +324,7 @@ export function ScanCompare({
                           {f.filePath}
                         </span>
                         <span className="shrink-0 tabular-nums">
-                          {f.fixed ? <span className="text-emerald-600 dark:text-emerald-400">−{f.fixed}</span> : null}
+                          {f.fixed ? <span className="text-chatcn-green">−{f.fixed}</span> : null}
                           {f.fixed && f.introduced ? " " : null}
                           {f.introduced ? <span className="text-red-600 dark:text-red-400">+{f.introduced}</span> : null}
                         </span>

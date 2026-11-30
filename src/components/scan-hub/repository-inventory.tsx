@@ -135,7 +135,7 @@ export function RepositoryInventory({
         "rounded-lg border px-3 py-1.5 text-xs font-medium transition-all",
         providerFilter === value
           ? "border-border bg-muted text-foreground dark:border-border/60 dark:bg-muted/30"
-          : "border-slate-200 bg-white text-slate-600 hover:border-chatcn-border-hover hover:bg-muted/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400",
+          : "border-border bg-card text-muted-foreground hover:border-chatcn-border-hover hover:bg-muted/50",
       )}
     >
       {label}
@@ -145,24 +145,24 @@ export function RepositoryInventory({
   const withFindingsCount = stats.withIssues;
 
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
-      <div className="border-b border-slate-100 px-6 py-4 dark:border-slate-800">
+    <section className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+      <div className="border-b border-border px-6 py-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
               <FolderGit2 className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+              <h2 className="text-base font-semibold text-foreground">
                 Repositories
               </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-muted-foreground">
                 Connected repositories and scan status
               </p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+            <span className="inline-flex items-center rounded-md border border-border bg-chatcn-bg-subtle px-2.5 py-1 text-xs font-medium text-foreground">
               {stats.total} connected
             </span>
             {withFindingsCount > 0 && (
@@ -182,18 +182,18 @@ export function RepositoryInventory({
           </div>
           <div className="flex items-center gap-2">
             <div className="relative w-full sm:w-64">
-              <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Search repositories"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                className="h-9 border-slate-300 bg-white pl-9 dark:border-slate-600 dark:bg-slate-900"
+                className="h-9 border-border bg-card pl-9"
               />
             </div>
             <Button
               variant="outline"
               size="sm"
-              className="h-9 shrink-0 gap-1.5 border-slate-300"
+              className="h-9 shrink-0 gap-1.5 border-border"
               onClick={() => void onRefresh()}
               disabled={loading}
             >
@@ -208,17 +208,17 @@ export function RepositoryInventory({
 
       <div>
         {loading && repos.length === 0 ? (
-          <div className="flex items-center justify-center gap-2 py-20 text-slate-500">
+          <div className="flex items-center justify-center gap-2 py-20 text-muted-foreground">
             <Loader2 className="h-5 w-5 animate-spin" />
             Loading inventory…
           </div>
         ) : repos.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 py-20 text-center">
-            <FolderGit2 className="h-10 w-10 text-slate-300 dark:text-slate-600" />
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+            <FolderGit2 className="h-10 w-10 text-muted-foreground" />
+            <p className="text-sm font-medium text-foreground">
               No repositories connected
             </p>
-            <p className="max-w-sm text-xs text-slate-500">
+            <p className="max-w-sm text-xs text-muted-foreground">
               Add a source above to connect repositories and populate this list.
             </p>
           </div>
@@ -226,15 +226,15 @@ export function RepositoryInventory({
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="border-slate-100 hover:bg-transparent dark:border-slate-800">
-                  <TableHead className="text-xs font-semibold tracking-wide text-slate-500">Repository</TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wide text-slate-500">Provider</TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wide text-slate-500">Branch</TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wide text-slate-500">Status</TableHead>
-                  <TableHead className="text-right text-xs font-semibold tracking-wide text-slate-500">Findings</TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wide text-slate-500">Severity</TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wide text-slate-500">Last scan</TableHead>
-                  <TableHead className="w-[120px] text-xs font-semibold tracking-wide text-slate-500">Actions</TableHead>
+                <TableRow className="border-border hover:bg-transparent">
+                  <TableHead className="text-xs font-semibold tracking-wide text-muted-foreground">Repository</TableHead>
+                  <TableHead className="text-xs font-semibold tracking-wide text-muted-foreground">Provider</TableHead>
+                  <TableHead className="text-xs font-semibold tracking-wide text-muted-foreground">Branch</TableHead>
+                  <TableHead className="text-xs font-semibold tracking-wide text-muted-foreground">Status</TableHead>
+                  <TableHead className="text-right text-xs font-semibold tracking-wide text-muted-foreground">Findings</TableHead>
+                  <TableHead className="text-xs font-semibold tracking-wide text-muted-foreground">Severity</TableHead>
+                  <TableHead className="text-xs font-semibold tracking-wide text-muted-foreground">Last scan</TableHead>
+                  <TableHead className="w-[120px] text-xs font-semibold tracking-wide text-muted-foreground">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -250,30 +250,30 @@ export function RepositoryInventory({
                   return (
                     <TableRow
                       key={repo.projectId}
-                      className="border-slate-100 dark:border-slate-800/80"
+                      className="border-border"
                     >
                       <TableCell className="py-3">
                         <Link
                           href={href}
-                          className="font-medium text-slate-900 hover:text-foreground dark:text-slate-100 dark:hover:text-foreground"
+                          className="font-medium text-foreground hover:text-foreground"
                         >
                           {repo.name}
                         </Link>
-                        <div className="font-mono text-[11px] text-slate-400 truncate max-w-[200px]">
+                        <div className="font-mono text-[11px] text-muted-foreground truncate max-w-[200px]">
                           {repo.fullName}
                         </div>
                       </TableCell>
                       <TableCell>
                         <Badge
                           variant="outline"
-                          className="border-slate-200 font-normal text-[11px] text-slate-600 dark:border-slate-700 dark:text-slate-400"
+                          className="border-border font-normal text-[11px] text-muted-foreground"
                         >
                           {PROVIDER_LABEL[repo.provider]}
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <span className="inline-flex items-center gap-1 font-mono text-xs text-slate-600 truncate max-w-[120px] dark:text-slate-400" title={repo.branch}>
-                          <GitBranch className="h-3 w-3 text-slate-400 shrink-0" />
+                        <span className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground truncate max-w-[120px]" title={repo.branch}>
+                          <GitBranch className="h-3 w-3 text-muted-foreground shrink-0" />
                           <span className="truncate">{repo.branch}</span>
                         </span>
                       </TableCell>
@@ -282,7 +282,7 @@ export function RepositoryInventory({
                           {st.label}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                      <TableCell className="text-right font-semibold tabular-nums text-foreground">
                         {repo.findingsCount}
                       </TableCell>
                       <TableCell>
@@ -295,7 +295,7 @@ export function RepositoryInventory({
                           {severity}
                         </span>
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-xs text-slate-500">
+                      <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                         {formatLastScan(repo.lastScanAt)}
                       </TableCell>
                       <TableCell>
@@ -304,7 +304,7 @@ export function RepositoryInventory({
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-8 gap-1 border-slate-300 text-xs whitespace-nowrap"
+                              className="h-8 gap-1 border-border text-xs whitespace-nowrap"
                               disabled={
                                 rescanningId === (repo.scanId ?? repo.projectId)
                               }
@@ -326,7 +326,7 @@ export function RepositoryInventory({
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                className="h-8 w-8 text-slate-400 shrink-0"
+                                className="h-8 w-8 text-muted-foreground shrink-0"
                               >
                                 <MoreHorizontal className="h-4 w-4" />
                                 <span className="sr-only">Actions</span>

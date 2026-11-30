@@ -144,7 +144,7 @@ export function LoginForm({
       </div>
 
       <div className="grid min-h-screen lg:grid-cols-2">
-        <div className="relative hidden flex-col justify-center border-border/60 bg-gradient-to-br from-muted/60 via-accent/20 to-background px-8 py-12 font-mono text-[13px] leading-relaxed text-muted-foreground lg:flex lg:border-r">
+        <div className="relative hidden flex-col justify-center border-border/60 bg-chatcn-bg-subtle px-8 py-12 font-mono text-[13px] leading-relaxed text-muted-foreground lg:flex lg:border-r">
           <div className="absolute left-6 top-6 flex items-center gap-2 text-foreground">
             <Code2 className="h-5 w-5 text-primary" aria-hidden />
             <span className="text-sm font-semibold tracking-tight">
@@ -219,7 +219,7 @@ export function LoginForm({
               {samlEnabled || entraEnabled ? (
                 <div className="my-4 flex items-center gap-3">
                   <span className="h-px flex-1 bg-border" />
-                  <span className="text-xs uppercase tracking-wide text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     or
                   </span>
                   <span className="h-px flex-1 bg-border" />

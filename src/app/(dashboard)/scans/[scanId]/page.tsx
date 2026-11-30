@@ -104,7 +104,7 @@ const SEVERITY_CARDS = [
     countKey: "criticalCount",
     action: "Fix immediately",
     icon: Siren,
-    tone: "border-red-200 from-red-50 dark:border-red-900/40 dark:from-red-950/20",
+    tone: "border-red-200 dark:border-red-900/40",
     iconBg: "bg-red-100 dark:bg-red-900/40",
     text: "text-red-700 dark:text-red-400",
     ring: "ring-red-400",
@@ -115,7 +115,7 @@ const SEVERITY_CARDS = [
     countKey: "highCount",
     action: "Fix this sprint",
     icon: AlertTriangle,
-    tone: "border-orange-200 from-orange-50 dark:border-orange-900/40 dark:from-orange-950/20",
+    tone: "border-orange-200 dark:border-orange-900/40",
     iconBg: "bg-orange-100 dark:bg-orange-900/40",
     text: "text-orange-700 dark:text-orange-400",
     ring: "ring-orange-400",
@@ -126,7 +126,7 @@ const SEVERITY_CARDS = [
     countKey: "mediumCount",
     action: "Plan a fix",
     icon: Shield,
-    tone: "border-yellow-200 from-yellow-50 dark:border-yellow-900/40 dark:from-yellow-950/20",
+    tone: "border-yellow-200 dark:border-yellow-900/40",
     iconBg: "bg-yellow-100 dark:bg-yellow-900/40",
     text: "text-yellow-700 dark:text-yellow-400",
     ring: "ring-yellow-400",
@@ -137,10 +137,10 @@ const SEVERITY_CARDS = [
     countKey: "lowCount",
     action: "Fix when convenient",
     icon: CheckCircle2,
-    tone: "border-blue-200 from-blue-50 dark:border-blue-900/40 dark:from-blue-950/20",
-    iconBg: "bg-blue-100 dark:bg-blue-900/40",
-    text: "text-blue-700 dark:text-blue-400",
-    ring: "ring-blue-400",
+    tone: "border-chatcn-blue-border",
+    iconBg: "bg-chatcn-blue-bg",
+    text: "text-chatcn-blue",
+    ring: "ring-chatcn-blue-border",
   },
   {
     key: "INFO",
@@ -148,10 +148,10 @@ const SEVERITY_CARDS = [
     countKey: "infoCount",
     action: "For awareness",
     icon: Info,
-    tone: "border-teal-200 from-teal-50 dark:border-teal-900/40 dark:from-teal-950/20",
-    iconBg: "bg-teal-100 dark:bg-teal-900/40",
-    text: "text-teal-700 dark:text-teal-400",
-    ring: "ring-teal-400",
+    tone: "border-chatcn-teal-border",
+    iconBg: "bg-chatcn-teal-bg",
+    text: "text-chatcn-teal",
+    ring: "ring-chatcn-teal-border",
   },
 ] as const;
 
@@ -394,7 +394,7 @@ export default function ScanDetailPage() {
             { label: "Scan" },
           ]}
         />
-        <div className="flex items-center justify-center gap-2 py-20 text-slate-500">
+        <div className="flex items-center justify-center gap-2 py-20 text-muted-foreground">
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
           <span className="text-sm">Loading scan...</span>
         </div>
@@ -411,7 +411,7 @@ export default function ScanDetailPage() {
             { label: "Scan not found" },
           ]}
         />
-        <div className="flex flex-col items-center justify-center gap-3 py-20 text-slate-500">
+        <div className="flex flex-col items-center justify-center gap-3 py-20 text-muted-foreground">
           <AlertTriangle className="h-8 w-8 text-red-400" />
           <p className="text-sm font-medium text-red-600">Scan not found</p>
         </div>
@@ -581,14 +581,14 @@ export default function ScanDetailPage() {
       <PageBreadcrumb items={breadcrumbItems} />
 
       {/* Header */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
+      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
         <div className="flex flex-col gap-4 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1 min-w-0">
             <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
-              <h1 className="truncate text-lg font-bold text-slate-900 sm:text-xl dark:text-slate-50">
+              <h1 className="truncate text-lg font-bold text-foreground sm:text-xl">
                 {scan.project?.name || "Scan"}
               </h1>
-              <Badge variant="secondary" className="rounded-md border-slate-200 bg-slate-100 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <Badge variant="secondary" className="rounded-md border-border bg-muted text-xs font-semibold text-muted-foreground">
                 {scanModeLabel(scan.scanType, scanModulesFromProgress(scan.scannerProgress))}
               </Badge>
               <ScanStatusBadge status={scan.status} />
@@ -596,7 +596,7 @@ export default function ScanDetailPage() {
                 <GateResultBadge result={scan.gateResult} />
               )}
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-muted-foreground">
               {formatScanMetadataLine(scan)}
             </p>
             {/* AI models used for this scan, recorded per scanner at scan time.
@@ -610,7 +610,7 @@ export default function ScanDetailPage() {
               if (!models) return null;
               return (
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
                     <Sparkles className="h-3 w-3" aria-hidden />
                     AI models
                   </span>
@@ -621,14 +621,14 @@ export default function ScanDetailPage() {
                       className="gap-1.5 text-xs font-normal"
                       title={m.provider ? `${scanner} · ${m.provider}` : scanner}
                     >
-                      <span className="font-medium text-slate-500 dark:text-slate-400">
+                      <span className="font-medium text-muted-foreground">
                         {scanner}
                       </span>
-                      <span className="text-slate-700 dark:text-slate-200">
+                      <span className="text-foreground">
                         {m.model}
                       </span>
                       {m.provider && (
-                        <span className="text-slate-400 dark:text-slate-500">
+                        <span className="text-muted-foreground">
                           ({m.provider})
                         </span>
                       )}
@@ -642,7 +642,7 @@ export default function ScanDetailPage() {
             {canRescan && (
               <Button
                 variant="outline"
-                className="h-8 gap-1 border-slate-300 px-2.5 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-400"
+                className="h-8 gap-1 border-border px-2.5 text-xs text-muted-foreground"
                 disabled={rescanning}
                 onClick={handleRescan}
               >
@@ -653,7 +653,7 @@ export default function ScanDetailPage() {
             {canManageScan && isRunning && (
               <Button
                 variant="outline"
-                className="h-8 gap-1 border-slate-300 px-2.5 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-400"
+                className="h-8 gap-1 border-border px-2.5 text-xs text-muted-foreground"
                 disabled={pausing}
                 onClick={handlePause}
               >
@@ -664,7 +664,7 @@ export default function ScanDetailPage() {
             {canManageScan && (isPaused || isStopped) && (
               <Button
                 variant="outline"
-                className="h-8 gap-1 border-slate-300 px-2.5 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-400"
+                className="h-8 gap-1 border-border px-2.5 text-xs text-muted-foreground"
                 disabled={resuming}
                 onClick={handleResume}
               >
@@ -675,17 +675,17 @@ export default function ScanDetailPage() {
             {isPaused && (
               <Button
                 variant="ghost"
-                className="h-8 gap-1 px-2 text-xs text-slate-500 hover:text-foreground"
+                className="h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
                 onClick={() =>
                   window.open(`/api/scans/${scanId}/findings/export?format=pdf&pause=true`, "_blank")
                 }
                 title="Export findings at pause point"
-              >📄 Export Paused Report</Button>
+              ><FileText className="h-3.5 w-3.5" aria-hidden />Export Paused Report</Button>
             )}
             {canManageScan && isActive && (
               <Button
                 variant="outline"
-                className="h-8 gap-1 border-slate-300 px-2.5 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-400"
+                className="h-8 gap-1 border-border px-2.5 text-xs text-muted-foreground"
                 onClick={handleCancel}
               >
                 <Ban className="h-3.5 w-3.5" />
@@ -693,7 +693,7 @@ export default function ScanDetailPage() {
               </Button>
             )}
             {hasReportableFindings && (
-              <div className="ml-1 flex items-center gap-0.5 border-l border-slate-200 pl-2 dark:border-slate-700">
+              <div className="ml-1 flex items-center gap-0.5 border-l border-border pl-2">
                 <ReportsMenu
                   scanId={scanId}
                   canOpenCompliance={scan.status === "COMPLETED"}
@@ -705,7 +705,7 @@ export default function ScanDetailPage() {
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="ghost"
-                      className="h-8 gap-1 px-2 text-xs text-slate-500 hover:text-foreground"
+                      className="h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
                     >
                       <FileDown className="h-3.5 w-3.5" />
                       Export
@@ -841,10 +841,10 @@ export default function ScanDetailPage() {
               </div>
             )}
             {canDelete && (
-              <div className="ml-1 border-l border-slate-200 pl-2 dark:border-slate-700">
+              <div className="ml-1 border-l border-border pl-2">
                 <Button
                   variant="outline"
-                  className="h-8 gap-1 border-slate-300 px-2.5 text-xs text-slate-600 hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:border-slate-700 dark:text-slate-400"
+                  className="h-8 gap-1 border-border px-2.5 text-xs text-muted-foreground hover:border-red-300 hover:bg-red-50 hover:text-red-700"
                   disabled={deleting || isRunning || isPaused}
                   onClick={handleDelete}
                   title="Delete this scan and all findings"
@@ -868,7 +868,7 @@ export default function ScanDetailPage() {
                   <div className="flex h-6 w-6 items-center justify-center rounded-md bg-accent dark:bg-muted/40">
                     <div className="h-3 w-3 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
                   </div>
-                  <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <span className="text-sm font-semibold text-foreground">
                     {isPaused ? "Scan paused" : "Scanning..."}
                   </span>
                 </div>
@@ -880,7 +880,7 @@ export default function ScanDetailPage() {
                 value={computeScanProgress(scan.scannerProgress, scan.status)}
                 className="h-2 [&>div]:bg-primary"
               />
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                 {etaInfo?.elapsedText && (
                   <span className="inline-flex items-center gap-1">
                     <Clock className="h-3 w-3" aria-hidden />
@@ -917,7 +917,7 @@ export default function ScanDetailPage() {
                         className={cn(
                           "gap-1.5 text-xs font-medium",
                           info.status === "DONE"
-                            ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300"
+                            ? "bg-chatcn-green-bg text-chatcn-green hover:bg-chatcn-green-bg"
                             : "bg-accent text-foreground dark:bg-muted/30",
                         )}
                       >
@@ -1001,7 +1001,7 @@ export default function ScanDetailPage() {
                   document.getElementById("scan-findings")?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
                 className={cn(
-                  "rounded-xl border bg-gradient-to-br to-white p-4 text-left shadow-sm transition-all hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:to-slate-950",
+                  "rounded-xl border bg-card p-4 text-left shadow-xs transition-shadow hover:shadow-chatcn-sm-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   c.tone,
                   active && "ring-2 ring-offset-1 ring-offset-background",
                   active && c.ring,
@@ -1015,7 +1015,7 @@ export default function ScanDetailPage() {
                   <span className={cn("text-xs font-semibold", c.text)}>{c.label}</span>
                 </div>
                 <p className={cn("mt-2 text-2xl font-bold tabular-nums", c.text)}>{count}</p>
-                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="mt-0.5 text-[11px] text-muted-foreground">
                   {count > 0 ? c.action : "None found"}
                 </p>
               </button>
@@ -1026,9 +1026,9 @@ export default function ScanDetailPage() {
 
       {/* Auto-resolved banner */}
       {scan.status === "COMPLETED" && (scan as { autoResolvedCount?: number }).autoResolvedCount ? (
-        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-white px-5 py-3 text-sm text-emerald-800 shadow-sm dark:border-emerald-900/40 dark:from-emerald-950/20 dark:to-slate-950 dark:text-emerald-300">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/40">
-            <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+        <div className="flex items-center gap-3 rounded-xl border border-chatcn-green-border bg-chatcn-green-bg px-5 py-3 text-sm text-chatcn-green">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-chatcn-green-bg">
+            <Check className="h-3.5 w-3.5 text-chatcn-green" />
           </div>
           <span className="font-medium">
             <span className="font-bold">{(scan as { autoResolvedCount?: number }).autoResolvedCount}</span>
@@ -1046,11 +1046,11 @@ export default function ScanDetailPage() {
           tabIndex={-1}
           className="scroll-mt-24 outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring min-w-0 w-full"
         >
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
-            <div className="border-b border-slate-100 px-5 py-4 sm:px-6 dark:border-slate-800">
+          <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+            <div className="border-b border-border px-5 py-4 sm:px-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50">
+                  <h2 className="text-lg font-bold text-foreground">
                     Findings
                   </h2>
                   <span className="inline-flex items-center rounded-md bg-muted px-2.5 py-0.5 text-sm font-semibold text-foreground dark:bg-muted/40">
@@ -1088,7 +1088,7 @@ export default function ScanDetailPage() {
                     </button>
                   )}
                   <Select value={severityFilter} onValueChange={setSeverityFilter}>
-                    <SelectTrigger className="h-8 w-full border-slate-300 bg-white text-xs sm:w-[130px] dark:border-slate-600 dark:bg-slate-900">
+                    <SelectTrigger className="h-8 w-full border-border bg-card text-xs sm:w-[130px]">
                       <SelectValue placeholder="Severity" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1101,7 +1101,7 @@ export default function ScanDetailPage() {
                     </SelectContent>
                   </Select>
                   <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="h-8 w-full border-slate-300 bg-white text-xs sm:w-[130px] dark:border-slate-600 dark:bg-slate-900">
+                    <SelectTrigger className="h-8 w-full border-border bg-card text-xs sm:w-[130px]">
                       <SelectValue placeholder="Sort" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1129,7 +1129,7 @@ export default function ScanDetailPage() {
                                 Selecting the tab fetches that scanner's findings
                                 from the server, so the table shows all of them
                                 regardless of the page limit or severity sort. */}
-                            <span className="ml-1.5 rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                            <span className="ml-1.5 rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">
                               {total}
                             </span>
                           </TabsTrigger>
@@ -1224,7 +1224,7 @@ export default function ScanDetailPage() {
       {/* Error / stop details */}
       {scan.errorMessage &&
         (scan.status === "FAILED" || scan.status === "CANCELLED") && (
-        <div className="overflow-hidden rounded-xl border border-red-200 bg-gradient-to-br from-red-50 to-white shadow-sm dark:border-red-900/40 dark:from-red-950/20 dark:to-slate-950">
+        <div className="overflow-hidden rounded-xl border border-red-200 bg-red-50 dark:border-red-900/40 dark:bg-red-950/20">
           <div className="flex items-start gap-3 px-5 py-5 sm:px-6">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-100 dark:bg-red-900/40">
               <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400" />
@@ -1233,7 +1233,7 @@ export default function ScanDetailPage() {
               <span className="text-sm font-semibold text-red-700 dark:text-red-400">
                 {scan.status === "FAILED" ? "Scan failed" : "Scan cancelled"}
               </span>
-              <p className="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap break-words dark:text-slate-300">
+              <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap break-words">
                 {scan.errorMessage}
               </p>
             </div>
@@ -1243,14 +1243,14 @@ export default function ScanDetailPage() {
 
       {/* A completed scan whose AI analysis could not run (provider refused) */}
       {scan.errorMessage && scan.status === "COMPLETED" && (
-        <div className="overflow-hidden rounded-xl border border-amber-300 bg-gradient-to-br from-amber-50 to-white shadow-sm dark:border-amber-900/50 dark:from-amber-950/20 dark:to-slate-950">
+        <div className="overflow-hidden rounded-xl border border-amber-300 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/20">
           <div className="flex items-start gap-3 px-5 py-5 sm:px-6">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/40">
               <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
             </div>
             <div className="space-y-2 min-w-0">
               <span className="text-sm font-semibold text-amber-800 dark:text-amber-300">Incomplete scan</span>
-              <p className="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap break-words dark:text-slate-300">
+              <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap break-words">
                 {scan.errorMessage}
               </p>
             </div>
@@ -1276,16 +1276,16 @@ export default function ScanDetailPage() {
           <DialogHeader>
             <DialogTitle>AI reasoning</DialogTitle>
           </DialogHeader>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-muted-foreground">
             How the AI scanners reached their findings — the full trace per scanner.
           </p>
-          <div className="mt-2 rounded-md border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+          <div className="mt-2 rounded-md border border-border bg-chatcn-bg-subtle p-4">
             {reasoningLoading ? (
-              <p className="text-sm text-slate-500">Loading…</p>
+              <p className="text-sm text-muted-foreground">Loading…</p>
             ) : reasoningError ? (
               <p className="text-sm text-red-600">{reasoningError}</p>
             ) : (
-              <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+              <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-foreground">
                 {reasoningText || "No reasoning trace was recorded for this scan."}
               </pre>
             )}
@@ -1455,14 +1455,14 @@ type ReportOption = {
 };
 
 const AUDIENCE_TAG =
-  "rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-500 dark:bg-slate-800 dark:text-slate-400";
+  "rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground";
 
 function FormatChip({ format, onSelect }: { format: ReportFormat; onSelect: () => void }) {
   const { label, icon: Icon } = FORMAT_META[format];
   return (
     <DropdownMenuItem
       onSelect={onSelect}
-      className="h-7 gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-0 text-xs font-medium text-slate-700 shadow-xs data-[highlighted]:border-border data-[highlighted]:bg-muted data-[highlighted]:text-foreground dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:data-[highlighted]:border-border dark:data-[highlighted]:bg-muted/60 dark:data-[highlighted]:text-foreground"
+      className="h-7 gap-1.5 rounded-md border border-border bg-card px-2.5 py-0 text-xs font-medium text-foreground shadow-xs data-[highlighted]:border-border data-[highlighted]:bg-muted data-[highlighted]:text-foreground"
     >
       <Icon className="size-3.5" />
       {label}
@@ -1473,7 +1473,7 @@ function FormatChip({ format, onSelect }: { format: ReportFormat; onSelect: () =
 function ReportCard({ option }: { option: ReportOption }) {
   const Icon = option.icon;
   return (
-    <div className="flex gap-3 rounded-lg p-3 transition-colors hover:bg-slate-50 dark:hover:bg-slate-900/60">
+    <div className="flex gap-3 rounded-lg p-3 transition-colors hover:bg-muted">
       <div
         className={cn(
           "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset",
@@ -1484,12 +1484,12 @@ function ReportCard({ option }: { option: ReportOption }) {
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <span className="text-sm font-semibold text-foreground">
             {option.title}
           </span>
           <span className={AUDIENCE_TAG}>{option.audience}</span>
         </div>
-        <p className="mt-0.5 text-xs leading-snug text-slate-500 dark:text-slate-400">
+        <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
           {option.description}
         </p>
         <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -1547,7 +1547,7 @@ function ReportsMenu({
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          className="group h-8 gap-1.5 border-slate-300 px-2.5 text-xs text-slate-600 data-[state=open]:border-border data-[state=open]:bg-muted data-[state=open]:text-foreground dark:border-slate-700 dark:text-slate-400 dark:data-[state=open]:border-border dark:data-[state=open]:bg-muted/50 dark:data-[state=open]:text-foreground"
+          className="group h-8 gap-1.5 border-border px-2.5 text-xs text-muted-foreground data-[state=open]:border-border data-[state=open]:bg-muted data-[state=open]:text-foreground"
         >
           <Download className="h-3.5 w-3.5" />
           Reports
@@ -1559,11 +1559,11 @@ function ReportsMenu({
         sideOffset={6}
         className="w-[min(380px,calc(100vw-2rem))] rounded-xl p-0 shadow-lg"
       >
-        <div className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
-          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        <div className="border-b border-border px-4 py-3">
+          <p className="text-sm font-semibold text-foreground">
             Download reports
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-muted-foreground">
             Pick the audience, then a format. Opens in a new tab.
           </p>
         </div>
@@ -1577,42 +1577,42 @@ function ReportsMenu({
           <DropdownMenuItem
             disabled={!canOpenCompliance}
             onSelect={onOpenCompliance}
-            className="group items-start gap-3 rounded-lg p-3 data-[highlighted]:bg-emerald-50/70 dark:data-[highlighted]:bg-emerald-950/30"
+            className="group items-start gap-3 rounded-lg p-3 data-[highlighted]:bg-chatcn-green-bg"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-400 dark:ring-emerald-900">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-chatcn-green-bg text-chatcn-green ring-1 ring-inset ring-chatcn-green-border">
               <ClipboardCheck className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <span className="text-sm font-semibold text-foreground">
                   Compliance report
                 </span>
                 <span className={AUDIENCE_TAG}>For auditors</span>
               </div>
-              <p className="mt-0.5 text-xs leading-snug text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
                 {canOpenCompliance
                   ? "Map findings to ISO 27001, SOC 2, PCI DSS and more, then export PDF / HTML."
                   : "Available once the scan has completed."}
               </p>
             </div>
-            <ArrowUpRight className="mt-0.5 size-4 text-slate-400 transition-transform group-data-[highlighted]:-translate-y-0.5 group-data-[highlighted]:translate-x-0.5 group-data-[highlighted]:text-emerald-600" />
+            <ArrowUpRight className="mt-0.5 size-4 text-muted-foreground transition-transform group-data-[highlighted]:-translate-y-0.5 group-data-[highlighted]:translate-x-0.5 group-data-[highlighted]:text-chatcn-green" />
           </DropdownMenuItem>
           <DropdownMenuItem
             disabled={!canOpenCustom}
             onSelect={onOpenCustom}
-            className="group items-start gap-3 rounded-lg p-3 data-[highlighted]:bg-violet-50/70 dark:data-[highlighted]:bg-violet-950/30"
+            className="group items-start gap-3 rounded-lg p-3 data-[highlighted]:bg-chatcn-purple-bg"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-600 ring-1 ring-inset ring-violet-100 dark:bg-violet-950/40 dark:text-violet-400 dark:ring-violet-900">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-chatcn-purple-bg text-chatcn-purple ring-1 ring-inset ring-chatcn-purple-border">
               <Sparkles className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <span className="text-sm font-semibold text-foreground">
                   Custom report…
                 </span>
                 <span className={AUDIENCE_TAG}>Your template</span>
               </div>
-              <p className="mt-0.5 text-xs leading-snug text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
                 {canOpenCustom
                   ? "AI fills one of your organization's report templates with this scan's data."
                   : "Available once the scan has finished."}

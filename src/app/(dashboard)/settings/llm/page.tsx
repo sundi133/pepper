@@ -27,6 +27,16 @@ import {
   Database,
   AlertTriangle,
   EyeOff,
+  Zap,
+  Brain,
+  Shuffle,
+  Cloud,
+  FlaskConical,
+  Server,
+  Cpu,
+  Code2,
+  Plug,
+  type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import { ModelStatus } from "@/@ui/chatcn/model-status";
@@ -167,18 +177,19 @@ interface DataProtection {
 }
 
 function ProviderIcon({ provider }: { provider: string }) {
-  const icons: Record<string, string> = {
-    openai: "⚡",
-    anthropic: "🧠",
-    openrouter: "🔀",
-    azure: "☁️",
-    "azure-foundry": "🧪",
-    ollama: "🦙",
-    vllm: "⚙️",
-    opencode: "🌀",
-    custom: "🔌",
+  const icons: Record<string, LucideIcon> = {
+    openai: Zap,
+    anthropic: Brain,
+    openrouter: Shuffle,
+    azure: Cloud,
+    "azure-foundry": FlaskConical,
+    ollama: Server,
+    vllm: Cpu,
+    opencode: Code2,
+    custom: Plug,
   };
-  return <span className="mr-2">{icons[provider] || "🔌"}</span>;
+  const Icon = icons[provider] ?? Plug;
+  return <Icon className="mr-2 inline-block h-4 w-4 align-[-2px] text-muted-foreground" aria-hidden />;
 }
 
 export default function LlmSettingsPage() {

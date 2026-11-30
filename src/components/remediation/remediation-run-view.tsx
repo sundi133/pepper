@@ -44,8 +44,8 @@ const STEP_LABELS: Record<RemediationStep, string> = {
 
 const RUN_STATUS: Record<string, { label: string; dot: string; text: string }> = {
   QUEUED: { label: "Queued", dot: "bg-muted-foreground/50", text: "text-muted-foreground" },
-  RUNNING: { label: "Running", dot: "bg-blue-500 animate-pulse", text: "text-blue-600 dark:text-blue-400" },
-  COMPLETED: { label: "Completed", dot: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400" },
+  RUNNING: { label: "Running", dot: "bg-chatcn-blue animate-pulse", text: "text-chatcn-blue" },
+  COMPLETED: { label: "Completed", dot: "bg-chatcn-green", text: "text-chatcn-green" },
   PARTIAL: { label: "Partially fixed", dot: "bg-amber-500", text: "text-amber-600 dark:text-amber-400" },
   FAILED: { label: "Failed", dot: "bg-red-500", text: "text-red-600 dark:text-red-400" },
   CANCELLED: { label: "Cancelled", dot: "bg-muted-foreground/50", text: "text-muted-foreground" },
@@ -55,8 +55,8 @@ const SEVERITY_DOT: Record<string, string> = {
   CRITICAL: "bg-red-500",
   HIGH: "bg-orange-500",
   MEDIUM: "bg-amber-400",
-  LOW: "bg-sky-400",
-  INFO: "bg-slate-400",
+  LOW: "bg-chatcn-blue-bg",
+  INFO: "bg-chatcn-fill-active",
 };
 
 const ITEM_STATUS_LABEL: Record<RemediationItemStatus, string> = {
@@ -75,7 +75,7 @@ const PROVIDER_NAMES: Record<string, string> = {
   bitbucket: "Bitbucket",
 };
 
-const SECTION_LABEL = "text-[11px] font-medium uppercase tracking-wider text-muted-foreground";
+const SECTION_LABEL = "text-[11px] font-medium text-muted-foreground";
 
 function Severity({ severity }: { severity: string }) {
   return (
@@ -99,12 +99,12 @@ function StatusGlyph({
   if (state === "running") {
     return (
       <span className={`${box} inline-flex shrink-0 items-center justify-center`}>
-        <Loader2 className={`${size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4"} animate-spin text-blue-500`} aria-label="In progress" />
+        <Loader2 className={`${size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4"} animate-spin text-chatcn-blue`} aria-label="In progress" />
       </span>
     );
   }
   const styles = {
-    done: "bg-emerald-500 text-white",
+    done: "bg-primary text-primary-foreground",
     failed: "bg-red-500 text-white",
     skipped: "bg-muted text-muted-foreground",
     idle: "border border-border bg-background",
@@ -220,7 +220,7 @@ function DiffView({ diff }: { diff: string }) {
                 {body.map((line, i) => {
                   let cls = "px-3 ";
                   if (line.startsWith("@@")) cls += "bg-muted/30 text-muted-foreground/80";
-                  else if (line.startsWith("+")) cls += "bg-emerald-500/10 text-emerald-900 dark:text-emerald-200";
+                  else if (line.startsWith("+")) cls += "bg-chatcn-green/10 text-chatcn-green";
                   else if (line.startsWith("-")) cls += "bg-red-500/10 text-red-900 dark:text-red-200";
                   else cls += "text-foreground/80";
                   return (
@@ -254,7 +254,7 @@ function AttemptBlock({
   const verdict = !v ? (
     <span className="text-xs text-muted-foreground">Validating…</span>
   ) : v.passed ? (
-    <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">Passed</span>
+    <span className="text-xs font-medium text-chatcn-green">Passed</span>
   ) : (
     <span className="text-xs font-medium text-red-600 dark:text-red-400">Rejected</span>
   );
@@ -592,14 +592,14 @@ export function RemediationRunView({ initial }: { initial: RemediationRunSnapsho
       )}
       {view.pushing && !prUrl && !terminal && (
         <div className="flex items-center gap-2.5 rounded-xl border border-border/70 px-5 py-4 text-sm">
-          <Loader2 className="h-4 w-4 animate-spin text-blue-500" aria-hidden />
+          <Loader2 className="h-4 w-4 animate-spin text-chatcn-blue" aria-hidden />
           All issues processed — pushing the branch and opening the pull request…
         </div>
       )}
       {prUrl && (
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border/70 bg-card px-5 py-4 shadow-sm">
           <div className="flex items-center gap-4">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-chatcn-green/10 text-chatcn-green">
               <GitPullRequest className="h-5 w-5" aria-hidden />
             </span>
             <div>

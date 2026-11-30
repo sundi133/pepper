@@ -269,10 +269,7 @@ export default function DashboardPage() {
       <section className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
         <div className="min-w-0 space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            {timeOfDayGreeting()}, {displayName}{" "}
-            <span className="inline-block" aria-hidden>
-              👋
-            </span>
+            {timeOfDayGreeting()}, {displayName}
           </h1>
           <p className="text-sm text-muted-foreground sm:text-base">
             Here&apos;s your security overview for{" "}
@@ -662,7 +659,7 @@ function MetricTile({
     <Card className="border-border/60 bg-card/80 shadow-sm">
       <CardContent className="flex items-start justify-between gap-2 p-3.5 sm:gap-3 sm:p-4">
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-[10px] font-medium uppercase leading-tight tracking-wide text-muted-foreground sm:text-xs">
+          <p className="text-[10px] font-medium leading-tight text-muted-foreground sm:text-xs">
             {label}
           </p>
           <p className="text-xl font-bold tabular-nums text-foreground sm:text-2xl">

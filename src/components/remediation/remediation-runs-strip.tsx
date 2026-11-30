@@ -57,7 +57,7 @@ export function RemediationRunsStrip({ scanId }: { scanId: string }) {
   return (
     <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-muted/30 px-4 py-2 text-sm">
       {active ? (
-        <Loader2 className="h-4 w-4 animate-spin text-blue-600 dark:text-blue-400" aria-hidden />
+        <Loader2 className="h-4 w-4 animate-spin text-chatcn-blue" aria-hidden />
       ) : (
         <Bot className="h-4 w-4 text-primary" aria-hidden />
       )}

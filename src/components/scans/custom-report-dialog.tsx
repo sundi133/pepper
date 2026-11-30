@@ -107,7 +107,7 @@ function ReportStatus({ scanId, reportId }: { scanId: string; reportId: string }
       )}
       {data.status === "COMPLETED" && (
         <>
-          <p className="flex items-start gap-2 text-sm text-emerald-700 dark:text-emerald-400">
+          <p className="flex items-start gap-2 text-sm text-chatcn-green">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> Report ready.
           </p>
           {g && (
@@ -232,7 +232,7 @@ export function CustomReportDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-violet-600" /> Custom report
+            <Sparkles className="h-4 w-4 text-chatcn-purple" /> Custom report
           </DialogTitle>
           <DialogDescription>
             AI fills one of your organization&apos;s report templates with this scan&apos;s data. It cites only findings
@@ -292,7 +292,7 @@ export function CustomReportDialog({
 
         {reports.length > 0 && (
           <div className="space-y-1.5">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Reports for this scan</p>
+            <p className="text-xs font-medium text-muted-foreground">Reports for this scan</p>
             <ul className="divide-y rounded-lg border text-sm">
               {reports.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
@@ -307,7 +307,7 @@ export function CustomReportDialog({
                   </button>
                   <span className="flex items-center gap-2">
                     {isActive(r.status) ? (
-                      <span className="flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400">
+                      <span className="flex items-center gap-1 text-xs text-chatcn-blue">
                         <Loader2 className="h-3 w-3 animate-spin" /> {r.progress}%
                       </span>
                     ) : r.status === "FAILED" ? (

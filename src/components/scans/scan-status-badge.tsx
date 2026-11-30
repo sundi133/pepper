@@ -47,7 +47,7 @@ export function GateResultBadge({ result }: { result: string }) {
     return (
       <Badge
         variant="outline"
-        className="gap-1 border-green-500 text-green-600"
+        className="gap-1 border-chatcn-green text-chatcn-green"
       >
         <CheckCircle2 className="h-3 w-3" />
         Gate Passed
@@ -78,7 +78,7 @@ const SEVERITY_STYLES: Record<string, string> = {
   MEDIUM:
     "border-amber-500/40 bg-amber-500/90 text-amber-950 shadow-sm hover:bg-amber-500 dark:bg-amber-600 dark:text-amber-950 dark:hover:bg-amber-500",
   LOW:
-    "border-sky-500/40 bg-sky-500/15 text-sky-800 hover:bg-sky-500/25 dark:bg-sky-500/20 dark:text-sky-300 dark:hover:bg-sky-500/30",
+    "border-chatcn-blue/40 bg-chatcn-blue/15 text-chatcn-blue hover:bg-chatcn-blue/25",
   INFO:
     "border-border bg-muted text-muted-foreground hover:bg-muted/80",
 };

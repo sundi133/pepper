@@ -76,7 +76,7 @@ function PreviewPanel({ preview, loading }: { preview: Preview | null; loading: 
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-lg border p-3">
-          <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="mb-1.5 text-xs font-medium text-muted-foreground">
             Sections the AI will write ({preview.sections.length})
           </p>
           <ol className="list-decimal space-y-0.5 pl-5 text-sm">
@@ -89,7 +89,7 @@ function PreviewPanel({ preview, loading }: { preview: Preview | null; loading: 
           </ol>
         </div>
         <div className="rounded-lg border p-3 text-sm">
-          <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">Placeholders</p>
+          <p className="mb-1.5 text-xs font-medium text-muted-foreground">Placeholders</p>
           {preview.placeholders.known.length === 0 && preview.placeholders.unknown.length === 0 ? (
             <p className="text-muted-foreground">None — the AI follows the template&apos;s structure and wording.</p>
           ) : (

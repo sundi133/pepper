@@ -50,7 +50,7 @@ const SEVERITY_COLORS: Record<string, string> = {
   CRITICAL: "bg-red-100 text-red-800",
   HIGH: "bg-orange-100 text-orange-800",
   MEDIUM: "bg-yellow-100 text-yellow-800",
-  LOW: "bg-blue-100 text-blue-800",
+  LOW: "bg-chatcn-blue-bg text-chatcn-blue",
 };
 
 const RULE_MIN = 10;

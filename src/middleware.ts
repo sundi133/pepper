@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit } from "./lib/rate-limit";
+import { agentDetectionCspSources } from "./lib/agent-detection";
 
 // ---------------------------------------------------------------------------
 // 1. CORS / trusted-origin allowlist
@@ -83,6 +84,11 @@ function hasSessionCookie(req: NextRequest): boolean {
 // ---------------------------------------------------------------------------
 const IS_DEV = process.env.NODE_ENV !== "production";
 
+// Shield AI agent detection (src/lib/agent-detection.ts): the tag and collector
+// origins, or "" when the SHIELD_AGD_* variables are not set (on-prem), which
+// leaves the policy exactly as before.
+const AGD_SOURCES = agentDetectionCspSources();
+
 function buildCsp(nonce: string): string {
   return [
     "default-src 'self'",
@@ -90,13 +96,13 @@ function buildCsp(nonce: string): string {
     // never emitted in production builds.
     `script-src 'self' 'nonce-${nonce}'${
       IS_DEV ? " 'unsafe-eval'" : ""
-    } https://hcaptcha.com https://*.hcaptcha.com`,
+    } https://hcaptcha.com https://*.hcaptcha.com${AGD_SOURCES}`,
     // Styles still allow 'unsafe-inline': Next.js and several UI libs inject
     // inline <style> tags, and style injection is not a script-execution vector.
     "style-src 'self' 'unsafe-inline' https://hcaptcha.com https://*.hcaptcha.com",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
-    "connect-src 'self' https://hcaptcha.com https://*.hcaptcha.com",
+    `connect-src 'self' https://hcaptcha.com https://*.hcaptcha.com${AGD_SOURCES}`,
     "frame-src 'self' https://hcaptcha.com https://*.hcaptcha.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",

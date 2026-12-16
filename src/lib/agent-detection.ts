@@ -89,8 +89,14 @@ export function agentDetectionCspSources(env: Env = process.env): string {
  * rules", the lines under "if your app forwards the decoys itself", and turn
  * on "Decoys come through your app" for the site key:
  *
- *   SHIELD_AGD_DECOY_PATHS    comma list; an entry ending in "/" is a prefix
- *   SHIELD_AGD_DECOY_HEADER   optional, the header the decoy API reads
+ *   SHIELD_AGD_DECOY_PATHS     comma list; an entry ending in "/" is a prefix
+ *   SHIELD_AGD_DECOY_HEADER    optional, the header the decoy API reads
+ *   SHIELD_AGD_FORWARD_SECRET  shs_fw_..., shown once when "Decoys come
+ *                              through your app" is turned on. Required: the
+ *                              visitor address is signed with it, because the
+ *                              proxy in front of the collector replaces
+ *                              X-Forwarded-For. A secret, so set it on the
+ *                              service only, never in code.
  */
 export type AgentDetectionDecoys = {
   siteKey: string;
@@ -98,12 +104,14 @@ export type AgentDetectionDecoys = {
   exact: Set<string>;
   prefixes: string[];
   header: string | null;
+  forwardSecret: string;
   /** "Disallow: <prefix>" lines for robots.txt, one per prefix. */
   robots: string;
 };
 
 const DECOY_PATH = /^\/[A-Za-z0-9._~\-/]{1,199}$/;
 const HEADER_NAME = /^[A-Za-z0-9-]{1,64}$/;
+const FORWARD_SECRET = /^shs_fw_[0-9a-f]{48}$/;
 // Never forward the app's own routes, whatever the variable says.
 const RESERVED = ["/_next/", "/api/auth/", "/robots.txt"];
 
@@ -117,7 +125,8 @@ export function agentDetectionDecoys(env: Env = process.env): AgentDetectionDeco
   const collector = httpsUrl(env.SHIELD_AGD_COLLECTOR_URL);
   const raw = (env.SHIELD_AGD_DECOY_PATHS ?? "").trim();
   const headerRaw = (env.SHIELD_AGD_DECOY_HEADER ?? "").trim();
-  if (!SITE_KEY.test(siteKey) || !collector || !raw) return null;
+  const forwardSecret = (env.SHIELD_AGD_FORWARD_SECRET ?? "").trim();
+  if (!SITE_KEY.test(siteKey) || !collector || !raw || !FORWARD_SECRET.test(forwardSecret)) return null;
   if (headerRaw && !HEADER_NAME.test(headerRaw)) return null;
   const paths = raw.split(",").map((p) => p.trim()).filter(Boolean);
   if (!paths.length || paths.length > 50 || !paths.every(decoyPathOk)) return null;
@@ -128,6 +137,7 @@ export function agentDetectionDecoys(env: Env = process.env): AgentDetectionDeco
     exact: new Set(paths.filter((p) => !p.endsWith("/"))),
     prefixes,
     header: headerRaw ? headerRaw.toLowerCase() : null,
+    forwardSecret,
     robots: prefixes.map((p) => `Disallow: ${p}`).join("\n"),
   };
 }

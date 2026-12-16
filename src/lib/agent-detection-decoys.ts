@@ -9,9 +9,12 @@
  *   any other cookie.
  * - The visitor address is the LAST X-Forwarded-For entry, the one this
  *   app's own proxy (Railway) appended; earlier entries are client-supplied.
+ *   It goes in X-Shield-Visitor, signed with the forward secret, since the
+ *   proxy in front of the collector replaces X-Forwarded-For.
  * - Any collector error, timeout or unexpected status answers a plain 404,
  *   the same as the path answered before, so a decoy never breaks anything.
  */
+import { createHmac } from "node:crypto";
 import type { AgentDetectionDecoys } from "./agent-detection";
 
 const TIMEOUT_MS = 3000;
@@ -34,6 +37,11 @@ export function visitorIp(headers: Headers): string {
   return xff.length ? xff[xff.length - 1] : (headers.get("x-real-ip") ?? "").trim();
 }
 
+/** Must match core/agent_detection/decoys.visitor_sig in Shield. */
+export function visitorSig(secret: string, ts: number, siteKey: string, ip: string, path: string): string {
+  return createHmac("sha256", secret).update(`v1|${ts}|${siteKey}|${ip}|${path}`).digest("hex");
+}
+
 export async function forwardDecoy(
   req: Req,
   cfg: AgentDetectionDecoys,
@@ -50,7 +58,11 @@ export async function forwardDecoy(
     if (v) out.set(name, v.slice(0, 512));
   }
   const ip = visitorIp(req.headers);
-  if (ip) out.set("X-Forwarded-For", ip);
+  if (ip) {
+    const ts = Math.floor(Date.now() / 1000);
+    out.set("X-Shield-Visitor", ip);
+    out.set("X-Shield-Visitor-Sig", `${ts}.${visitorSig(cfg.forwardSecret, ts, cfg.siteKey, ip, url.pathname)}`);
+  }
   const shs = SHS.exec(req.headers.get("cookie") ?? "");
   if (shs) out.set("Cookie", `_shs=${shs[1]}`);
 

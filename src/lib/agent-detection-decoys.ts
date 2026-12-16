@@ -1,0 +1,92 @@
+/**
+ * Forward one decoy request to the Shield collector (see agentDetectionDecoys
+ * in ./agent-detection). Only called for a listed decoy path, never for a
+ * page or API route a person uses.
+ *
+ * - Sends only what the collector reads: user agent and client hints, the
+ *   decoy header, Authorization (a decoy key an agent presents), the `_shs`
+ *   visitor cookie, and the visitor address. Never the session cookie or
+ *   any other cookie.
+ * - The visitor address is the LAST X-Forwarded-For entry, the one this
+ *   app's own proxy (Railway) appended; earlier entries are client-supplied.
+ * - Any collector error, timeout or unexpected status answers a plain 404,
+ *   the same as the path answered before, so a decoy never breaks anything.
+ */
+import type { AgentDetectionDecoys } from "./agent-detection";
+
+const TIMEOUT_MS = 3000;
+const MAX_BODY = 16 * 1024;
+const PASS_HEADERS = ["user-agent", "sec-ch-ua", "sec-ch-ua-platform", "sec-ch-ua-mobile", "authorization"];
+const PASS_STATUS = new Set([200, 401, 403, 404]);
+const SHS = /(?:^|;\s*)_shs=([0-9a-f]{24})(?:;|$)/;
+
+type Req = { method: string; url: string; headers: Headers; arrayBuffer(): Promise<ArrayBuffer> };
+
+function notFound(): Response {
+  return new Response("Not Found", {
+    status: 404,
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+export function visitorIp(headers: Headers): string {
+  const xff = (headers.get("x-forwarded-for") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  return xff.length ? xff[xff.length - 1] : (headers.get("x-real-ip") ?? "").trim();
+}
+
+export async function forwardDecoy(
+  req: Req,
+  cfg: AgentDetectionDecoys,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Response> {
+  const method = req.method.toUpperCase();
+  if (method !== "GET" && method !== "HEAD" && method !== "POST") return notFound();
+  const url = new URL(req.url);
+  if (url.search.length > 2048) return notFound();
+
+  const out = new Headers({ "X-Shield-Site": cfg.siteKey });
+  for (const name of [...PASS_HEADERS, ...(cfg.header ? [cfg.header] : [])]) {
+    const v = req.headers.get(name);
+    if (v) out.set(name, v.slice(0, 512));
+  }
+  const ip = visitorIp(req.headers);
+  if (ip) out.set("X-Forwarded-For", ip);
+  const shs = SHS.exec(req.headers.get("cookie") ?? "");
+  if (shs) out.set("Cookie", `_shs=${shs[1]}`);
+
+  let body: ArrayBuffer | undefined;
+  if (method === "POST") {
+    body = await req.arrayBuffer();
+    if (body.byteLength > MAX_BODY) return notFound();
+    const type = req.headers.get("content-type");
+    if (type) out.set("Content-Type", type.slice(0, 200));
+  }
+
+  try {
+    const res = await fetchImpl(`${cfg.collector}/decoy${url.pathname}${url.search}`, {
+      method,
+      headers: out,
+      body,
+      redirect: "manual",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!PASS_STATUS.has(res.status)) return notFound();
+    const text = method === "HEAD" ? null : (await res.text()).slice(0, 64 * 1024);
+    return new Response(text, {
+      status: res.status,
+      headers: {
+        "Content-Type": res.headers.get("content-type") ?? "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+      },
+    });
+  } catch {
+    return notFound();
+  }
+}
+
+export function robotsTxt(cfg: AgentDetectionDecoys): Response {
+  return new Response(`User-agent: *\n${cfg.robots}\n`, {
+    status: 200,
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+  });
+}

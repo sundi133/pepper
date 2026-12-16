@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit } from "./lib/rate-limit";
-import { agentDetectionCspSources } from "./lib/agent-detection";
+import { agentDetectionCspSources, agentDetectionDecoys, isDecoyPath } from "./lib/agent-detection";
+import { forwardDecoy, robotsTxt } from "./lib/agent-detection-decoys";
 
 // ---------------------------------------------------------------------------
 // 1. CORS / trusted-origin allowlist
@@ -89,6 +90,15 @@ const IS_DEV = process.env.NODE_ENV !== "production";
 // leaves the policy exactly as before.
 const AGD_SOURCES = agentDetectionCspSources();
 
+// Shield decoys (see agentDetectionDecoys): null unless SHIELD_AGD_DECOY_PATHS
+// and the site key and collector are set (hosted only). Null means no request
+// is ever forwarded and /robots.txt stays as it was (on-prem).
+const AGD_DECOYS = agentDetectionDecoys();
+
+function asNext(r: Response): NextResponse {
+  return new NextResponse(r.body, { status: r.status, headers: r.headers });
+}
+
 function buildCsp(nonce: string): string {
   return [
     "default-src 'self'",
@@ -167,6 +177,16 @@ export async function middleware(req: NextRequest) {
   // every response (including the early error returns below).
   const nonce = crypto.randomUUID().replace(/-/g, "");
   const csp = buildCsp(nonce);
+
+  // --- Shield decoys: listed paths only, before any app routing. ---
+  if (AGD_DECOYS) {
+    if (pathname === "/robots.txt" && AGD_DECOYS.robots) {
+      return applyResponseHardening(asNext(robotsTxt(AGD_DECOYS)), pathname, csp);
+    }
+    if (isDecoyPath(AGD_DECOYS, pathname)) {
+      return applyResponseHardening(asNext(await forwardDecoy(req, AGD_DECOYS)), pathname, csp);
+    }
+  }
 
   if (pathname.startsWith("/api/")) {
     // --- CORS preflight ---

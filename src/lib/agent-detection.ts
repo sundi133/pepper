@@ -73,3 +73,65 @@ export function agentDetectionCspSources(env: Env = process.env): string {
   const tag = agentDetectionTag(env);
   return tag ? ` ${tag.origins.join(" ")}` : "";
 }
+
+/**
+ * Shield decoys forwarded by this app (spec agent-detection-real-agents,
+ * task 8). Decoys are paths no person ever visits (a staff login, config
+ * files, an internal API listed in robots.txt); an AI agent probing them is
+ * reported to Shield. sast.votal.ai has no Nginx or CDN in front, so this
+ * middleware forwards the paths itself.
+ *
+ * OFF unless SHIELD_AGD_DECOY_PATHS is set and valid, together with a valid
+ * SHIELD_AGD_SITE_KEY and SHIELD_AGD_COLLECTOR_URL. On-prem installs set none
+ * of these, so every request is handled exactly as before.
+ *
+ * Copy the values from the Shield portal: AI Agent Detection, Decoys, "Edge
+ * rules", the lines under "if your app forwards the decoys itself", and turn
+ * on "Decoys come through your app" for the site key:
+ *
+ *   SHIELD_AGD_DECOY_PATHS    comma list; an entry ending in "/" is a prefix
+ *   SHIELD_AGD_DECOY_HEADER   optional, the header the decoy API reads
+ */
+export type AgentDetectionDecoys = {
+  siteKey: string;
+  collector: string;
+  exact: Set<string>;
+  prefixes: string[];
+  header: string | null;
+  /** "Disallow: <prefix>" lines for robots.txt, one per prefix. */
+  robots: string;
+};
+
+const DECOY_PATH = /^\/[A-Za-z0-9._~\-/]{1,199}$/;
+const HEADER_NAME = /^[A-Za-z0-9-]{1,64}$/;
+// Never forward the app's own routes, whatever the variable says.
+const RESERVED = ["/_next/", "/api/auth/", "/robots.txt"];
+
+function decoyPathOk(p: string): boolean {
+  if (!DECOY_PATH.test(p) || p.includes("..") || p.includes("//")) return false;
+  return !RESERVED.some((r) => p === r || p.startsWith(r) || r.startsWith(p));
+}
+
+export function agentDetectionDecoys(env: Env = process.env): AgentDetectionDecoys | null {
+  const siteKey = (env.SHIELD_AGD_SITE_KEY ?? "").trim();
+  const collector = httpsUrl(env.SHIELD_AGD_COLLECTOR_URL);
+  const raw = (env.SHIELD_AGD_DECOY_PATHS ?? "").trim();
+  const headerRaw = (env.SHIELD_AGD_DECOY_HEADER ?? "").trim();
+  if (!SITE_KEY.test(siteKey) || !collector || !raw) return null;
+  if (headerRaw && !HEADER_NAME.test(headerRaw)) return null;
+  const paths = raw.split(",").map((p) => p.trim()).filter(Boolean);
+  if (!paths.length || paths.length > 50 || !paths.every(decoyPathOk)) return null;
+  const prefixes = paths.filter((p) => p.endsWith("/"));
+  return {
+    siteKey,
+    collector: collector.origin,
+    exact: new Set(paths.filter((p) => !p.endsWith("/"))),
+    prefixes,
+    header: headerRaw ? headerRaw.toLowerCase() : null,
+    robots: prefixes.map((p) => `Disallow: ${p}`).join("\n"),
+  };
+}
+
+export function isDecoyPath(cfg: AgentDetectionDecoys, pathname: string): boolean {
+  return cfg.exact.has(pathname) || cfg.prefixes.some((p) => pathname.startsWith(p));
+}

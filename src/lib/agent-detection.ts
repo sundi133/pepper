@@ -142,6 +142,17 @@ export function agentDetectionDecoys(env: Env = process.env): AgentDetectionDeco
   };
 }
 
+/**
+ * The decoy path to forward for a request path, or null when it is not one.
+ * Next.js answers "/prefix/" with a 308 to "/prefix" before middleware runs,
+ * so the bare prefix (the robots.txt entry an agent follows) is the prefix's
+ * root: it is forwarded with its slash, which the collector expects.
+ */
+export function decoyPathFor(cfg: AgentDetectionDecoys, pathname: string): string | null {
+  if (cfg.exact.has(pathname) || cfg.prefixes.some((p) => pathname.startsWith(p))) return pathname;
+  return cfg.prefixes.find((p) => pathname === p.slice(0, -1)) ?? null;
+}
+
 export function isDecoyPath(cfg: AgentDetectionDecoys, pathname: string): boolean {
-  return cfg.exact.has(pathname) || cfg.prefixes.some((p) => pathname.startsWith(p));
+  return decoyPathFor(cfg, pathname) !== null;
 }

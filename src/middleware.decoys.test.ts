@@ -114,8 +114,21 @@ describe("hosted: decoys on", () => {
     expect(calls[0].url).toBe("https://collect.example.com/decoy/api/internal-v2/users");
   });
 
+  it("forwards the API root that robots.txt lists, after Next.js drops its slash", async () => {
+    // Next.js answers /api/internal-v2/ with a 308 to /api/internal-v2 before
+    // middleware runs, so an agent following robots.txt arrives without the slash.
+    const req = new NextRequest("https://sast.votal.ai/api/internal-v2?token=abc", {
+      headers: { "x-forwarded-for": "203.0.113.7" },
+    });
+    const { calls } = await run(ON, req);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe("https://collect.example.com/decoy/api/internal-v2/?token=abc");
+    const [ts, mac] = (new Headers(calls[0].init.headers).get("x-shield-visitor-sig") ?? "").split(".");
+    expect(mac).toBe(visitorSig(ON.SHIELD_AGD_FORWARD_SECRET, Number(ts), KEY, "203.0.113.7", "/api/internal-v2/"));
+  });
+
   it("leaves every other path to the app", async () => {
-    for (const path of ["/login", "/api/auth/signin", "/api/internal-v2", "/.env.local", "/dashboard"]) {
+    for (const path of ["/login", "/api/auth/signin", "/api/internal-v", "/api/internal-v2x", "/.env.local", "/dashboard"]) {
       const { res, calls } = await run(ON, new NextRequest(`https://sast.votal.ai${path}`));
       expect(calls).toHaveLength(0);
       expect(res.headers.get("x-middleware-next")).toBe("1");

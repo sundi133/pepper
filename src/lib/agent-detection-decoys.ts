@@ -15,7 +15,7 @@
  *   the same as the path answered before, so a decoy never breaks anything.
  */
 import { createHmac } from "node:crypto";
-import type { AgentDetectionDecoys } from "./agent-detection";
+import { decoyPathFor, type AgentDetectionDecoys } from "./agent-detection";
 
 const TIMEOUT_MS = 3000;
 const MAX_BODY = 16 * 1024;
@@ -51,6 +51,8 @@ export async function forwardDecoy(
   if (method !== "GET" && method !== "HEAD" && method !== "POST") return notFound();
   const url = new URL(req.url);
   if (url.search.length > 2048) return notFound();
+  const path = decoyPathFor(cfg, url.pathname);
+  if (!path) return notFound();
 
   const out = new Headers({ "X-Shield-Site": cfg.siteKey });
   for (const name of [...PASS_HEADERS, ...(cfg.header ? [cfg.header] : [])]) {
@@ -61,7 +63,7 @@ export async function forwardDecoy(
   if (ip) {
     const ts = Math.floor(Date.now() / 1000);
     out.set("X-Shield-Visitor", ip);
-    out.set("X-Shield-Visitor-Sig", `${ts}.${visitorSig(cfg.forwardSecret, ts, cfg.siteKey, ip, url.pathname)}`);
+    out.set("X-Shield-Visitor-Sig", `${ts}.${visitorSig(cfg.forwardSecret, ts, cfg.siteKey, ip, path)}`);
   }
   const shs = SHS.exec(req.headers.get("cookie") ?? "");
   if (shs) out.set("Cookie", `_shs=${shs[1]}`);
@@ -75,7 +77,7 @@ export async function forwardDecoy(
   }
 
   try {
-    const res = await fetchImpl(`${cfg.collector}/decoy${url.pathname}${url.search}`, {
+    const res = await fetchImpl(`${cfg.collector}/decoy${path}${url.search}`, {
       method,
       headers: out,
       body,

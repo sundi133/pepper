@@ -90,8 +90,8 @@ const IS_DEV = process.env.NODE_ENV !== "production";
 // leaves the policy exactly as before.
 const AGD_SOURCES = agentDetectionCspSources();
 
-// Shield decoys (see agentDetectionDecoys): null unless SHIELD_AGD_DECOY_PATHS
-// and the site key and collector are set (hosted only). Null means no request
+// Shield decoys (see agentDetectionDecoys): null unless SHIELD_AGD_DECOY_PATHS,
+// SHIELD_AGD_FORWARD_SECRET and the site key and collector are set (hosted only). Null means no request
 // is ever forwarded and /robots.txt stays as it was (on-prem).
 const AGD_DECOYS = agentDetectionDecoys();
 

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { agentDetectionDecoys } from "./lib/agent-detection";
-import { forwardDecoy, visitorIp } from "./lib/agent-detection-decoys";
+import { forwardDecoy, visitorIp, visitorSig } from "./lib/agent-detection-decoys";
 
 vi.mock("./lib/rate-limit", () => ({ checkRateLimit: async () => ({ limited: false }) }));
 
@@ -11,6 +11,7 @@ const ON = {
   SHIELD_AGD_COLLECTOR_URL: "https://collect.example.com",
   SHIELD_AGD_DECOY_PATHS: "/staff-login,/.env,/config.bak,/api/internal-v2/",
   SHIELD_AGD_DECOY_HEADER: "X-Internal-Token",
+  SHIELD_AGD_FORWARD_SECRET: `shs_fw_${"0".repeat(48)}`,
 };
 
 type Call = { url: string; init: RequestInit };
@@ -71,6 +72,8 @@ describe("agentDetectionDecoys config", () => {
       { SHIELD_AGD_DECOY_HEADER: "bad header" },
       { SHIELD_AGD_COLLECTOR_URL: "http://collect.example.com" },
       { SHIELD_AGD_SITE_KEY: "shs_pk_short" },
+      { SHIELD_AGD_FORWARD_SECRET: "" },
+      { SHIELD_AGD_FORWARD_SECRET: "shs_fw_short" },
     ]) {
       expect(agentDetectionDecoys({ ...ON, ...bad })).toBeNull();
     }
@@ -96,7 +99,11 @@ describe("hosted: decoys on", () => {
     expect(calls[0].url).toBe("https://collect.example.com/decoy/.env?token=abc");
     const h = new Headers(calls[0].init.headers);
     expect(h.get("x-shield-site")).toBe(KEY);
-    expect(h.get("x-forwarded-for")).toBe("203.0.113.7"); // last entry only
+    expect(h.get("x-forwarded-for")).toBeNull();
+    expect(h.get("x-shield-visitor")).toBe("203.0.113.7"); // last entry only
+    const [ts, mac] = (h.get("x-shield-visitor-sig") ?? "").split(".");
+    expect(Math.abs(Number(ts) - Date.now() / 1000)).toBeLessThan(5);
+    expect(mac).toBe(visitorSig(ON.SHIELD_AGD_FORWARD_SECRET, Number(ts), KEY, "203.0.113.7", "/.env"));
     expect(h.get("cookie")).toBe("_shs=0123456789abcdef01234567");
     expect(h.get("x-internal-token")).toBe("deadbeef");
     expect(h.get("authorization")).toBe("Bearer k");
@@ -145,6 +152,13 @@ describe("hosted: decoys on", () => {
     );
     expect([put.status, big.status]).toEqual([404, 404]);
     expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("signs exactly what Shield's collector checks (shared test vector)", () => {
+    // Same vector as tests/test_agent_detection_decoys.py::test_visitor_sig_matches_the_app_side in llm-shield.
+    expect(visitorSig(`shs_fw_${"0".repeat(48)}`, 1797400000, KEY, "203.0.113.7", "/.env")).toBe(
+      "e87cdcc246e5d7624807dfc462fa4965196c8f1da6d5775a6114466a4a37d113",
+    );
   });
 
   it("takes the visitor from the last forwarded entry, else x-real-ip", () => {

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { agentDetectionDecoys } from "./lib/agent-detection";
-import { forwardDecoy, visitorIp, visitorSig } from "./lib/agent-detection-decoys";
+import { forwardDecoy, siteHost, visitorIp, visitorSig } from "./lib/agent-detection-decoys";
 
 vi.mock("./lib/rate-limit", () => ({ checkRateLimit: async () => ({ limited: false }) }));
 
@@ -107,6 +107,38 @@ describe("hosted: decoys on", () => {
     expect(h.get("cookie")).toBe("_shs=0123456789abcdef01234567");
     expect(h.get("x-internal-token")).toBe("deadbeef");
     expect(h.get("authorization")).toBe("Bearer k");
+  });
+
+  it("passes an AI agent's Web Bot Auth headers through unchanged, with the site host", async () => {
+    const sig = {
+      signature: "sig1=:" + "A".repeat(86) + "==:",
+      "signature-input":
+        'sig1=("@authority" "signature-agent");created=1800000000;expires=1800003600;keyid="kid";alg="ed25519";tag="web-bot-auth"',
+      "signature-agent": '"https://chatgpt.com"',
+    };
+    const req = new NextRequest("https://sast.votal.ai/.env", {
+      headers: { ...sig, host: "sast.votal.ai", "x-forwarded-for": "203.0.113.7" },
+    });
+    const { calls } = await run(ON, req);
+    const h = new Headers(calls[0].init.headers);
+    for (const [k, v] of Object.entries(sig)) expect(h.get(k)).toBe(v);
+    expect(h.get("x-shield-host")).toBe("sast.votal.ai");
+  });
+
+  it("sends no signature headers when the visitor sent none, and never a cut one", async () => {
+    const plain = await run(ON, new NextRequest("https://sast.votal.ai/.env"));
+    const h = new Headers(plain.calls[0].init.headers);
+    for (const k of ["signature", "signature-input", "signature-agent"]) expect(h.get(k)).toBeNull();
+    expect(h.get("x-shield-host")).toBe("sast.votal.ai"); // from the URL when there is no Host header
+    const huge = await run(ON, new NextRequest("https://sast.votal.ai/.env", { headers: { signature: "x".repeat(5000) } }));
+    expect(new Headers(huge.calls[0].init.headers).get("signature")).toBeNull();
+  });
+
+  it("names the host only when it is a plain host name", () => {
+    const url = new URL("https://sast.votal.ai/.env");
+    expect(siteHost(new Headers({ host: "SAST.votal.ai:443" }), url)).toBe("sast.votal.ai:443");
+    expect(siteHost(new Headers({ host: "evil.example/../x" }), url)).toBe("");
+    expect(siteHost(new Headers(), url)).toBe("sast.votal.ai");
   });
 
   it("forwards under the API prefix", async () => {

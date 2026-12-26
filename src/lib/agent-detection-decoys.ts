@@ -11,6 +11,12 @@
  *   app's own proxy (Railway) appended; earlier entries are client-supplied.
  *   It goes in X-Shield-Visitor, signed with the forward secret, since the
  *   proxy in front of the collector replaces X-Forwarded-For.
+ * - Web Bot Auth: an AI agent's Signature, Signature-Input and
+ *   Signature-Agent headers pass through unchanged, and X-Shield-Host names
+ *   this site's host, the one the agent signed for. Shield's collector then
+ *   verifies which operator runs the agent (Know Your Agent, task 1). It
+ *   believes X-Shield-Host only with the signed visitor and only for the
+ *   site key's own origins.
  * - Any collector error, timeout or unexpected status answers a plain 404,
  *   the same as the path answered before, so a decoy never breaks anything.
  */
@@ -20,6 +26,9 @@ import { decoyPathFor, type AgentDetectionDecoys } from "./agent-detection";
 const TIMEOUT_MS = 3000;
 const MAX_BODY = 16 * 1024;
 const PASS_HEADERS = ["user-agent", "sec-ch-ua", "sec-ch-ua-platform", "sec-ch-ua-mobile", "authorization"];
+const SIGNATURE_HEADERS = ["signature", "signature-input", "signature-agent"];
+const MAX_SIGNATURE = 4096; // the collector's own cap; a cut signature can't verify
+const HOST = /^[a-z0-9.-]{1,253}(?::\d{1,5})?$/;
 const PASS_STATUS = new Set([200, 401, 403, 404]);
 const SHS = /(?:^|;\s*)_shs=([0-9a-f]{24})(?:;|$)/;
 
@@ -35,6 +44,13 @@ function notFound(): Response {
 export function visitorIp(headers: Headers): string {
   const xff = (headers.get("x-forwarded-for") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   return xff.length ? xff[xff.length - 1] : (headers.get("x-real-ip") ?? "").trim();
+}
+
+/** The site's host as the visitor reached it: the Host header (Railway keeps
+ *  it), else the request URL's host. Empty when it isn't a plain host name. */
+export function siteHost(headers: Headers, url: URL): string {
+  const h = (headers.get("host") ?? url.host ?? "").trim().toLowerCase();
+  return HOST.test(h) ? h : "";
 }
 
 /** Must match core/agent_detection/decoys.visitor_sig in Shield. */
@@ -59,6 +75,12 @@ export async function forwardDecoy(
     const v = req.headers.get(name);
     if (v) out.set(name, v.slice(0, 512));
   }
+  for (const name of SIGNATURE_HEADERS) {
+    const v = req.headers.get(name);
+    if (v && v.length <= MAX_SIGNATURE) out.set(name, v);
+  }
+  const host = siteHost(req.headers, url);
+  if (host) out.set("X-Shield-Host", host);
   const ip = visitorIp(req.headers);
   if (ip) {
     const ts = Math.floor(Date.now() / 1000);

@@ -83,11 +83,31 @@ Tests sit beside the code as `<name>.test.ts` and never call AWS or a hosted dat
   worker's timer. — _files:_ `src/lib/aws-marketplace/usage.ts` and its test,
   `src/worker/scheduler.ts` — _verify:_ tests for each of those cases, for an unfinished hour held
   back, and for an ended subscription's open hour sent.
-- [ ] T13. Measure the line count on three real repositories and decide whether lock files and
+- [x] T13. Measure the line count on real repositories and decide whether lock files and
   data files should be left out of the billed number. — _verify:_ the numbers written here.
-  _Not done. Read in the code so far:_ a pull request scan counts the changed files plus every
-  dependency manifest and lock file in the repository (`scaFileList`), and the rest of any IaC
-  stack a changed file belongs to. So it is more than "only the lines in changed files".
+
+  Measured on 2026-12-29 on four local checkouts, with a script that lists tracked files, leaves
+  out the folders `enumerateFiles` skips, and counts as `countBufferLines` does. Not measured by
+  running scans.
+
+  | Repository | Lines billed | Code | Data and config | Docs | Lock files | Full scan at $60 per million |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+  | pepper | 226,700 | 68.6% | 18.3% | 1.9% | 11.2% | $13.60 |
+  | strike | 289,686 | 72.8% | 8.0% | 12.6% | 6.7% | $17.38 |
+  | PyRIT | 367,702 | 63.8% | 29.5% | 2.0% | 4.7% | $22.06 |
+  | garak | 115,914 | 60.2% | 29.2% | 5.4% | 5.3% | $6.95 |
+
+  - Code is 60 to 73 percent of the billed number. The rest is data, config, docs and lock files.
+  - One lock file is often the largest file in the repository (`package-lock.json`: 20,818 lines
+    in pepper). Lock files are 5 to 11 percent of the bill.
+  - Binary files count as zero. Every text file counts, including `.json`, `.txt`, `.md`, `.ipynb`.
+  - **Decision still open (Sai and Aayush):** bill everything scanned, as now, or leave lock files
+    (and perhaps docs) out. No code was changed.
+
+  Pull request scans, read in `src/lib/incremental-scan-files.ts` (corrects the earlier note here):
+  with a diff, only the changed files are counted, changed manifests and lock files included, plus
+  the rest of any IaC stack a changed file belongs to. **But when the diff cannot be worked out,
+  the scan falls back to the whole repository, and the whole repository is billed.**
 
 ### Part 7. Subscription changes
 

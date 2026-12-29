@@ -7,6 +7,7 @@ import { buildOrgSettingsForJob } from "@/lib/org-settings-job";
 import { writeAuditLog } from "@/lib/audit-log";
 import { objectExists } from "@/lib/minio";
 import { uploadExpiredMessage } from "@/lib/data-retention";
+import { scanAccess } from "@/lib/aws-marketplace/scan-access";
 
 export type ScanActionResult =
   | { ok: true; scanId: string; projectId: string }
@@ -46,6 +47,11 @@ export async function rescanScan(params: {
   via?: string;
 }): Promise<ScanActionResult> {
   const { orgId, userId, scanId } = params;
+
+  // An AWS Marketplace organization whose subscription has ended starts no
+  // new scans. Asked before anything is created or cancelled.
+  const access = await scanAccess(orgId);
+  if (!access.allowed) return { ok: false, status: 402, error: access.reason };
 
   const originalScan = await prisma.scan.findFirst({
     where: { id: scanId, project: { organizationId: orgId } },

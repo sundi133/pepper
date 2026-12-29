@@ -3,6 +3,7 @@ import { requireGitlabWebhookAuth } from "@/lib/webhook-secrets";
 import { prisma } from "@/lib/prisma";
 import { scanQueue, ScanJobData } from "@/lib/queue";
 import { buildOrgSettingsForJob } from "@/lib/org-settings-job";
+import { scanAccess } from "@/lib/aws-marketplace/scan-access";
 
 export async function POST(req: NextRequest) {
   const token = req.headers.get("x-gitlab-token");
@@ -50,6 +51,13 @@ export async function POST(req: NextRequest) {
     const repoUrl = project.repoUrl;
     if (!repoUrl) {
       return NextResponse.json({ message: "Project has no repo URL configured" });
+    }
+
+    // An AWS Marketplace organization whose subscription has ended starts no
+    // new scans. Asked before a running scan is cancelled or a row is created.
+    const access = await scanAccess(project.organizationId);
+    if (!access.allowed) {
+      return NextResponse.json({ message: access.reason });
     }
 
     // Store the GitLab project ID so the PR bot can post MR notes

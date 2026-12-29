@@ -55,10 +55,10 @@ Tests sit beside the code as `<name>.test.ts` and never call AWS or a hosted dat
 
 ### Part 4. Access
 
-- [ ] T8. Add `scanAccess`: no rows allowed, any active row allowed, otherwise refused with one
+- [x] T8. Add `scanAccess`: no rows allowed, any active row allowed, otherwise refused with one
   fixed message that names the listing. — _files:_ `src/lib/aws-marketplace/scan-access.ts` and its
   test — _verify:_ tests for: switch off, no rows, one active, all ended, pending only.
-- [ ] T9. Call `scanAccess` in the eight places that create a scan, before the scan row is made.
+- [x] T9. Call `scanAccess` in the eight places that create a scan, before the scan row is made.
   — _files:_ `src/lib/scan-create.ts`, `src/lib/scan-rescan.ts`, `src/lib/queue-project-scan.ts`,
   `src/lib/github-webhook-scan.ts`, `src/lib/bitbucket-webhook-scan.ts`,
   `src/lib/azure-devops-webhook-scan.ts`, `src/app/api/webhooks/gitlab/route.ts`,

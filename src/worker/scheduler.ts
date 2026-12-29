@@ -3,6 +3,7 @@ import { scanQueue, ScanJobData } from "@/lib/queue";
 import { buildOrgSettingsForJob } from "@/lib/org-settings-job";
 import { computeNextRun } from "@/lib/schedule-utils";
 import { logger } from "@/lib/logger";
+import { scanAccess } from "@/lib/aws-marketplace/scan-access";
 
 const CHECK_INTERVAL_MS = 60_000; // Check every 60 seconds
 
@@ -69,6 +70,24 @@ async function checkDueSchedules() {
 
   for (const schedule of dueSchedules) {
     const project = schedule.project;
+
+    // An AWS Marketplace organization whose subscription has ended starts no
+    // new scans. One plain line, and the schedule moves on so it is not tried
+    // again every minute.
+    if (!(await scanAccess(project.organizationId)).allowed) {
+      logger.info(
+        { projectId: project.id },
+        "Skipping scheduled scan: AWS Marketplace subscription has ended",
+      );
+      await prisma.scanSchedule.update({
+        where: { id: schedule.id },
+        data: {
+          lastRunAt: now,
+          nextRunAt: computeNextRun(schedule.frequency),
+        },
+      });
+      continue;
+    }
 
     // Project must have a repoUrl for scheduled scans
     if (!project.repoUrl) {

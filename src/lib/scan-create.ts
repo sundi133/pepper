@@ -22,6 +22,7 @@ import {
   type ScanModuleId,
 } from "@/lib/scan-types";
 import type { ScanActionResult } from "@/lib/scan-rescan";
+import { scanAccess } from "@/lib/aws-marketplace/scan-access";
 
 /** Strip HTML tags and trim whitespace to prevent stored XSS. */
 function sanitizeText(value: string): string {
@@ -95,6 +96,11 @@ export async function queueNewScan(params: {
       error: "Provide a repository URL, SVN URL, or upload a source archive",
     };
   }
+
+  // An AWS Marketplace organization whose subscription has ended starts no
+  // new scans. Asked before anything is created or cancelled.
+  const access = await scanAccess(orgId);
+  if (!access.allowed) return { ok: false, status: 402, error: access.reason };
 
   const requestedProjectId = scanParams.projectId?.trim();
   let effectiveProjectId = requestedProjectId;

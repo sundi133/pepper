@@ -30,7 +30,7 @@ Tests sit beside the code as `<name>.test.ts` and never call AWS or a hosted dat
 - [x] T3. Add the signed cookie that carries the pending subscription. — _files:_
   `src/lib/aws-marketplace/pending-cookie.ts` and its test — _verify:_ tests for: round trip,
   altered value, expired value, missing secret.
-- [ ] T4. Add `POST /api/aws-marketplace/register` and let it through the cross-site check. Off
+- [x] T4. Add `POST /api/aws-marketplace/register` and let it through the cross-site check. Off
   unless the switch is on. Document the settings. — _files:_
   `src/app/api/aws-marketplace/register/route.ts` and its test, `src/middleware.ts`,
   `.env.example` — _verify:_ tests for: switch off is 404, no token is 400, refused token is 400,

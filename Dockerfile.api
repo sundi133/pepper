@@ -37,6 +37,8 @@ COPY --from=api-build /app/prisma ./prisma
 COPY --from=api-build /app/prisma.config.ts ./
 COPY --from=api-build /app/src/generated ./src/generated
 COPY --from=api-build /app/compliance ./compliance
+# Shield tagless agent detection server (used only when SHIELD_AGD_TAGLESS=on)
+COPY --from=api-build /app/scripts/agd-tagless ./scripts/agd-tagless
 COPY --from=api-build /app/scripts/docker-entrypoint-api.sh /usr/local/bin/docker-entrypoint-api.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint-api.sh
 

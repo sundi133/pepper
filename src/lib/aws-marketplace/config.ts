@@ -13,5 +13,15 @@ export const awsProductCode = () => process.env.AWS_MARKETPLACE_PRODUCT_CODE?.tr
 /** The listing's public page, for "subscribe again" links. Null until it is set. */
 export const awsListingUrl = () => process.env.AWS_MARKETPLACE_LISTING_URL?.trim() || null;
 
+/** The usage unit's API name on the listing. */
+export const awsUsageDimension = () =>
+  process.env.AWS_MARKETPLACE_DIMENSION?.trim() || "thousand_lines_scanned";
+
+/** How many lines of code make one unit of the listing. */
+export const awsLinesPerUnit = () => {
+  const n = Number(process.env.AWS_MARKETPLACE_LINES_PER_UNIT);
+  return Number.isInteger(n) && n > 0 ? n : 1000;
+};
+
 /** Where AWS posts the buyer after they subscribe. Also named in src/middleware.ts. */
 export const AWS_REGISTER_PATH = "/api/aws-marketplace/register";

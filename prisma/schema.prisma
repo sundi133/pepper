@@ -777,7 +777,7 @@ model AwsUsageRecord {
   /// The scan this is for. Unique, so a scan is never counted twice. Not a
   /// foreign key: deleting a scan must not remove what was billed for it.
   sourceRef      String?   @unique
-  /// null = not reported yet | "reported" | "not-subscribed" | "expired"
+  /// null = not reported yet | "reported" | "not-subscribed" | "expired" | "too-small"
   outcome        String?
   reportedAt     DateTime?
 

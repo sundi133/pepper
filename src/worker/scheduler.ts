@@ -4,6 +4,7 @@ import { buildOrgSettingsForJob } from "@/lib/org-settings-job";
 import { computeNextRun } from "@/lib/schedule-utils";
 import { logger } from "@/lib/logger";
 import { scanAccess } from "@/lib/aws-marketplace/scan-access";
+import { awsMarketplaceEnabled } from "@/lib/aws-marketplace/config";
 
 const CHECK_INTERVAL_MS = 60_000; // Check every 60 seconds
 
@@ -41,8 +42,29 @@ export function startScheduler() {
   void purgeNotifications();
   setInterval(() => void purgeNotifications(), NOTIFICATION_PURGE_INTERVAL_MS).unref?.();
 
+  // AWS Marketplace: report finished hours of usage. Does nothing, and reads
+  // nothing, unless the switch is on.
+  let awsBusy = false;
+  const awsMarketplaceTick = async () => {
+    if (!awsMarketplaceEnabled() || awsBusy) return;
+    awsBusy = true;
+    try {
+      const { reportDueUsage } = await import("@/lib/aws-marketplace/usage");
+      const settled = await reportDueUsage();
+      if (settled > 0) logger.info({ settled }, "Reported AWS Marketplace usage");
+    } catch (err) {
+      logger.error({ err }, "AWS Marketplace tick failed");
+    } finally {
+      awsBusy = false;
+    }
+  };
+  void awsMarketplaceTick();
+  setInterval(() => void awsMarketplaceTick(), AWS_MARKETPLACE_INTERVAL_MS).unref?.();
+
   return interval;
 }
+
+const AWS_MARKETPLACE_INTERVAL_MS = 5 * 60_000;
 
 const NOTIFICATION_PURGE_INTERVAL_MS = 60 * 60_000;
 

@@ -74,11 +74,11 @@ Tests sit beside the code as `<name>.test.ts` and never call AWS or a hosted dat
 
 ### Part 6. Usage and billing
 
-- [ ] T11. Add `recordScanUsage` and call it where a completed scan's line count is stored.
+- [x] T11. Add `recordScanUsage` and call it where a completed scan's line count is stored.
   — _files:_ `src/lib/aws-marketplace/usage.ts` and its test, `src/worker/scan-processor.ts`
   — _verify:_ tests for: active subscription records once, same scan twice records once, no
   subscription records nothing, zero lines records nothing.
-- [ ] T12. Add `reportDueUsage`: one sum per subscription, unit and finished hour; duplicate is
+- [x] T12. Add `reportDueUsage`: one sum per subscription, unit and finished hour; duplicate is
   success; older than 24 hours is `expired`; "not subscribed" ends the subscription. Run it on the
   worker's timer. — _files:_ `src/lib/aws-marketplace/usage.ts` and its test,
   `src/worker/scheduler.ts` — _verify:_ tests for each of those cases, for an unfinished hour held

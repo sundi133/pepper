@@ -133,6 +133,23 @@ Tests sit beside the code as `<name>.test.ts` and never call AWS or a hosted dat
   close. Confirm ResolveCustomer and BatchMeterUsage in CloudTrail with status Success. Cancel and
   confirm the subscription ends in the app.
 
+### Compared with DAST (strike, spec 045) on 2026-12-29
+
+Read side by side with `strike` `main`: sign-up, cookie, linking, access, usage, events, tables.
+Same mechanism throughout. Three differences were closed:
+
+- [x] A scan for an AWS organization with no AI key of its own is now stopped with a message, as
+  DAST does (its requirement 31), instead of running without AI and being billed.
+- [x] The worker's AWS tick runs every 75 seconds, DAST's pace, not every 5 minutes.
+- [x] The tables carry the same database checks as DAST's (12-digit account, known status,
+  positive quantity, known outcome).
+
+Differences kept on purpose: usage is counted in lines when a scan completes (DAST counts scans
+past an included amount); "License Updated" is ignored and nothing is read from AWS about what was
+bought (pay as you go sells no quantity); no region page; no proof of target ownership; the link
+needs the ADMIN role (this app has no owner role); the sign-up address refuses an ended
+subscription and sends a signed-in buyer to the dashboard; AWS keys use dedicated names.
+
 ### Dropped
 
 - [-] Reading what was bought from AWS (GetEntitlements). A pay-as-you-go listing sells no

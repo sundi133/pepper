@@ -69,13 +69,14 @@ Needs Aayush's Limited listing, the allowlist and a $0 private offer first.
 1. Subscribe as the test buyer and choose "Set up your account". You land on the sign-up page with
    a line saying you came from AWS Marketplace. Create an account.
 2. On the dashboard: "Billed through AWS Marketplace · Active", and a notice to add an AI key.
+   Try a scan now: it is refused, asking for a key. Add a test AI key under Settings → LLM Config.
 3. Run one scan to completion. `SELECT quantity, outcome FROM "AwsUsageRecord";` shows its lines,
    outcome empty.
-4. Wait until five minutes past the next full hour, plus up to five minutes. The outcome becomes
+4. Wait until five minutes past the next full hour, plus a minute or two. The outcome becomes
    `reported` (or `too-small` if the hour came to less than one unit).
 5. CloudTrail in the seller account: `ResolveCustomer` and `BatchMeterUsage`, no error.
 6. Cancel the subscription as the buyer. Within about an hour AWS sends "License Deprovisioned";
-   within five minutes of that the dashboard says the subscription ended and a new scan is refused.
+   within a minute or two of that the dashboard says the subscription ended and a new scan is refused.
 
 ## If something goes wrong
 

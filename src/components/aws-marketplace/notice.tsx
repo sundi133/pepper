@@ -88,10 +88,10 @@ export function AwsMarketplaceNotice() {
 
       {sub?.needsAiKey && (
         <div className={box} role="status">
-          <p className="font-medium">Add your AI key to turn on AI analysis</p>
+          <p className="font-medium">Add your AI key to start scanning</p>
           <p className="mt-1 text-muted-foreground">
             Organizations billed through AWS Marketplace use their own AI provider key. Until one
-            is added, scans run without AI analysis.{" "}
+            is added, scans cannot start.{" "}
             <Link href="/settings/llm" className="underline underline-offset-4">
               Open LLM Config
             </Link>

@@ -73,7 +73,8 @@ export function startScheduler() {
   return interval;
 }
 
-const AWS_MARKETPLACE_INTERVAL_MS = 5 * 60_000;
+// About the same pace as DAST's sweep, so a cancelled subscription stops scans within minutes.
+const AWS_MARKETPLACE_INTERVAL_MS = 75_000;
 
 const NOTIFICATION_PURGE_INTERVAL_MS = 60 * 60_000;
 
@@ -102,13 +103,14 @@ async function checkDueSchedules() {
   for (const schedule of dueSchedules) {
     const project = schedule.project;
 
-    // An AWS Marketplace organization whose subscription has ended starts no
-    // new scans. One plain line, and the schedule moves on so it is not tried
+    // An AWS Marketplace organization whose subscription has ended, or that has
+    // no AI key of its own, starts no new scans. One plain line, and the schedule moves on so it is not tried
     // again every minute.
-    if (!(await scanAccess(project.organizationId)).allowed) {
+    const access = await scanAccess(project.organizationId);
+    if (!access.allowed) {
       logger.info(
-        { projectId: project.id },
-        "Skipping scheduled scan: AWS Marketplace subscription has ended",
+        { projectId: project.id, reason: access.reason },
+        "Skipping scheduled scan: refused for this AWS Marketplace organization",
       );
       await prisma.scanSchedule.update({
         where: { id: schedule.id },

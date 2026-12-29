@@ -80,7 +80,8 @@ customer. What is missing is everything that connects a Marketplace subscription
 
 13. For an organization with an AWS subscription, the app MUST NOT call an AI provider with a key
     from the instance's own settings, including the copy saved into a new organization at sign-up.
-14. Such an organization with no key of its own MUST be told to add one, wherever AI is used.
+14. Such an organization with no key of its own MUST be told to add one, wherever AI is used, and
+    MUST NOT be able to start a scan until it has (a local model needs no key). Same as DAST.
 
 ### Usage and billing
 

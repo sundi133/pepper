@@ -46,3 +46,24 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 ALTER TABLE "OrgSettings" ADD COLUMN IF NOT EXISTS "requireOwnLlmKey" BOOLEAN NOT NULL DEFAULT false;
+
+-- Database-level checks, as on the DAST tables. Prisma does not manage CHECK
+-- constraints, so they live only here. Safe to run twice.
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'AwsSubscription_awsAccountId_check') THEN
+    ALTER TABLE "AwsSubscription" ADD CONSTRAINT "AwsSubscription_awsAccountId_check"
+      CHECK ("awsAccountId" ~ '^[0-9]{12}$');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'AwsSubscription_status_check') THEN
+    ALTER TABLE "AwsSubscription" ADD CONSTRAINT "AwsSubscription_status_check"
+      CHECK ("status" IN ('pending', 'active', 'ended'));
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'AwsUsageRecord_quantity_check') THEN
+    ALTER TABLE "AwsUsageRecord" ADD CONSTRAINT "AwsUsageRecord_quantity_check"
+      CHECK ("quantity" > 0);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'AwsUsageRecord_outcome_check') THEN
+    ALTER TABLE "AwsUsageRecord" ADD CONSTRAINT "AwsUsageRecord_outcome_check"
+      CHECK ("outcome" IN ('reported', 'not-subscribed', 'expired', 'too-small'));
+  END IF;
+END $$;

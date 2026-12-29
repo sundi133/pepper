@@ -100,7 +100,7 @@ export async function queueNewScan(params: {
   // An AWS Marketplace organization whose subscription has ended starts no
   // new scans. Asked before anything is created or cancelled.
   const access = await scanAccess(orgId);
-  if (!access.allowed) return { ok: false, status: 402, error: access.reason };
+  if (!access.allowed) return { ok: false, status: access.status, error: access.reason };
 
   const requestedProjectId = scanParams.projectId?.trim();
   let effectiveProjectId = requestedProjectId;

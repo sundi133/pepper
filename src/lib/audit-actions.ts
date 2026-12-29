@@ -58,6 +58,7 @@ export const AUDIT_ACTIONS = [
   "settings.signing.key_changed",
   "settings.webhooks.updated",
   "settings.audit.updated",
+  "settings.aws_subscription.linked",
   "audit.exported",
   "audit.purged",
   "audit.purge_failed",

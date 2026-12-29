@@ -5,6 +5,8 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { isInstanceLlmKey } from "@/lib/llm-gateway";
+import { awsMarketplaceEnabled } from "./config";
+import { verifyPendingSubscription } from "./pending-cookie";
 
 export type LinkResult = { ok: true } | { ok: false; status: number; reason: string };
 
@@ -13,6 +15,22 @@ export const LINK_TAKEN_MESSAGE =
   "This AWS Marketplace subscription is already linked to another organization.";
 export const LINK_ENDED_MESSAGE =
   "This AWS Marketplace subscription has ended. Subscribe again in AWS Marketplace.";
+
+/**
+ * Links the subscription named by the buyer's signed cookie. Null when the
+ * switch is off or the browser carries no valid cookie, so the caller changes
+ * nothing for everyone who did not arrive from AWS.
+ */
+export async function linkFromCookie(
+  cookieValue: string | undefined,
+  organizationId: string,
+  email?: string | null,
+): Promise<LinkResult | null> {
+  if (!awsMarketplaceEnabled()) return null;
+  const subscriptionId = verifyPendingSubscription(cookieValue);
+  if (!subscriptionId) return null;
+  return linkSubscription({ subscriptionId, organizationId, email });
+}
 
 type Tx = Pick<PrismaClient, "awsSubscription" | "orgSettings">;
 type Db = { $transaction: <T>(fn: (tx: Tx) => Promise<T>) => Promise<T> };

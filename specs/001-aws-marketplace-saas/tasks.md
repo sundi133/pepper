@@ -44,7 +44,7 @@ Tests sit beside the code as `<name>.test.ts` and never call AWS or a hosted dat
   removed. Two links at once cannot both win. — _files:_ `src/lib/aws-marketplace/link.ts` and its
   test — _verify:_ tests for: links, already linked here, linked elsewhere, ended, instance key
   removed, buyer's own key kept.
-- [ ] T6. Link at registration, and add `POST /api/aws-marketplace/link` for an administrator who
+- [x] T6. Link at registration, and add `POST /api/aws-marketplace/link` for an administrator who
   already has an account. — _files:_ `src/app/api/auth/register/route.ts`,
   `src/app/api/aws-marketplace/link/route.ts` and its test — _verify:_ tests for: registration with
   the cookie links and clears it, registration without it is unchanged, link refused for a

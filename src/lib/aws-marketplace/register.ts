@@ -4,7 +4,7 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
-import { awsMarketplaceRegion, awsProductCode } from "./config";
+import { awsClientConfig, awsProductCode } from "./config";
 
 export type ResolvedCustomer = { awsAccountId: string; licenseArn: string; productCode: string };
 
@@ -18,7 +18,7 @@ export async function resolveMarketplaceToken(token: string): Promise<ResolvedCu
   const { MarketplaceMeteringClient, ResolveCustomerCommand } = await import(
     "@aws-sdk/client-marketplace-metering"
   );
-  const client = new MarketplaceMeteringClient({ region: awsMarketplaceRegion() });
+  const client = new MarketplaceMeteringClient(awsClientConfig());
   const r = await client.send(new ResolveCustomerCommand({ RegistrationToken: token }));
   if (!r.CustomerAWSAccountId || !r.LicenseArn || !r.ProductCode) {
     throw new Error("AWS returned no account, license or product for this token");

@@ -49,7 +49,7 @@ Tests sit beside the code as `<name>.test.ts` and never call AWS or a hosted dat
   `src/app/api/aws-marketplace/link/route.ts` and its test — _verify:_ tests for: registration with
   the cookie links and clears it, registration without it is unchanged, link refused for a
   non-administrator.
-- [ ] T7. Show the buyer where they are: a line on the sign-up page when they arrive from AWS, and
+- [x] T7. Show the buyer where they are: a line on the sign-up page when they arrive from AWS, and
   a prompt to link after sign-in when the cookie is present. — _files:_ the register page, the
   dashboard layout, one small component — _verify:_ seen in the browser on the local app.
 
@@ -85,6 +85,9 @@ Tests sit beside the code as `<name>.test.ts` and never call AWS or a hosted dat
   back, and for an ended subscription's open hour sent.
 - [ ] T13. Measure the line count on three real repositories and decide whether lock files and
   data files should be left out of the billed number. — _verify:_ the numbers written here.
+  _Not done. Read in the code so far:_ a pull request scan counts the changed files plus every
+  dependency manifest and lock file in the repository (`scaFileList`), and the rest of any IaC
+  stack a changed file belongs to. So it is more than "only the lines in changed files".
 
 ### Part 7. Subscription changes
 
@@ -95,16 +98,17 @@ Tests sit beside the code as `<name>.test.ts` and never call AWS or a hosted dat
 
 ### Part 8. What the buyer sees
 
-- [ ] T15. Add a billing card for administrators: billed through AWS, active or ended, lines
-  scanned this month. — _files:_ `src/app/api/aws-marketplace/subscription/route.ts`, one settings
-  component — _verify:_ seen in the browser on the local app; a direct customer sees no card.
+- [x] T15. Add a billing card for administrators: billed through AWS, active or ended, lines
+  scanned this month. — _files:_ `src/app/api/aws-marketplace/subscription/route.ts`,
+  `src/components/aws-marketplace/notice.tsx` (one component for T7 and T15, shown by the dashboard
+  layout) — _verify:_ seen in the browser on the local app; a direct customer sees no card.
 
 ### Part 9. Live test
 
 - [ ] T16. **Waiting on Aayush.** Listing in Limited state with the agreed unit, the test buyer
   account allowlisted, a $0 private offer, and the product code sent to Sai.
 - [ ] T17. **Sai.** SQL on the hosted database, settings and AWS credentials on the instance, the
-  queue and the EventBridge rule in the seller account. A step-by-step note is written for this.
+  queue and the EventBridge rule in the seller account. The steps are in `go-live.md`.
 - [ ] T18. **Sai.** Subscribe with the test buyer, register, run one scan, wait for the hour to
   close. Confirm ResolveCustomer and BatchMeterUsage in CloudTrail with status Success. Cancel and
   confirm the subscription ends in the app.

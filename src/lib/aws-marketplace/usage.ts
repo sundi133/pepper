@@ -11,7 +11,7 @@ import { logger } from "@/lib/logger";
 import {
   awsLinesPerUnit,
   awsMarketplaceEnabled,
-  awsMarketplaceRegion,
+  awsClientConfig,
   awsUsageDimension,
 } from "./config";
 
@@ -104,7 +104,7 @@ const sendToAws: UsageSender = async (batches) => {
     const { MarketplaceMeteringClient, BatchMeterUsageCommand } = await import(
       "@aws-sdk/client-marketplace-metering"
     );
-    const client = new MarketplaceMeteringClient({ region: awsMarketplaceRegion() });
+    const client = new MarketplaceMeteringClient(awsClientConfig());
     // No ProductCode: with a LicenseArn on each record, AWS says not to send one.
     const r = await client.send(
       new BatchMeterUsageCommand({

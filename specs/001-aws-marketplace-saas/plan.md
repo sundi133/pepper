@@ -118,7 +118,8 @@ AWS_MARKETPLACE_LISTING_URL=        the listing's public page, for "subscribe ag
 AWS_MARKETPLACE_EVENTS_QUEUE_URL=   the queue of subscription events. Unset: none are read
 ```
 
-AWS credentials come from the server's environment in the usual way. Sai sets them; they are never
+AWS keys go in `AWS_MARKETPLACE_ACCESS_KEY_ID` and `AWS_MARKETPLACE_SECRET_ACCESS_KEY`, not the standard
+AWS names, so no other code on the server picks them up. Sai sets them; they are never
 written in this repo.
 
 ## Decisions

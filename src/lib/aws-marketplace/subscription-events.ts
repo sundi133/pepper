@@ -7,7 +7,7 @@ import { logger } from "@/lib/logger";
 import {
   awsEventsQueueUrl,
   awsMarketplaceEnabled,
-  awsMarketplaceRegion,
+  awsClientConfig,
   awsProductCode,
 } from "./config";
 
@@ -76,7 +76,7 @@ async function sqsQueue(url: string): Promise<EventQueue> {
   const { SQSClient, ReceiveMessageCommand, DeleteMessageCommand } = await import(
     "@aws-sdk/client-sqs"
   );
-  const client = new SQSClient({ region: awsMarketplaceRegion() });
+  const client = new SQSClient(awsClientConfig());
   return {
     receive: async () => {
       const r = await client.send(

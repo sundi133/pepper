@@ -33,5 +33,12 @@ npx prisma db push --accept-data-loss
 echo "[entrypoint] Seeding (idempotent)…"
 npx tsx prisma/seed.ts || echo "[entrypoint] seed failed; continuing"
 
+# Shield tagless agent detection (scripts/agd-tagless): opt-in. Off, Pepper
+# starts exactly as before with `next start`.
+if [ "${SHIELD_AGD_TAGLESS:-off}" = "on" ]; then
+  echo "[entrypoint] Starting Pepper API with Shield request summaries…"
+  exec node scripts/agd-tagless/server.mjs
+fi
+
 echo "[entrypoint] Starting Pepper API…"
 exec npm start

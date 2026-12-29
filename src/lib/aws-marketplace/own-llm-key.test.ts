@@ -7,7 +7,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { encryptSecret } from "@/lib/token-encryption";
-import { createLlmClient, getLlmConfig, OWN_LLM_KEY_REQUIRED } from "@/lib/llm-gateway";
+import {
+  analyzeWithLlm,
+  createLlmClient,
+  getLlmConfig,
+  OWN_LLM_KEY_REQUIRED,
+  streamChatWithLlm,
+} from "@/lib/llm-gateway";
 import { buildOrgSettingsForJob } from "@/lib/org-settings-job";
 import { checkLlmAvailable } from "@/lib/llm-preflight";
 
@@ -162,5 +168,30 @@ describe("callers that load only some settings columns", () => {
       "utf8",
     );
     expect(chat).toMatch(/llmApiKey: true,[\s\S]{0,120}requireOwnLlmKey: true/);
+  });
+});
+
+describe("AI requests for an organization that has not added its own key", () => {
+  const client = () =>
+    createLlmClient({
+      provider: "openai",
+      baseUrl: "https://api.example.com/v1",
+      apiKey: OWN_LLM_KEY_REQUIRED,
+      model: "m",
+    });
+
+  it("are not sent at all: a scan's AI call answers empty", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    expect(await analyzeWithLlm(client(), "m", "system", "user")).toBe("");
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+  });
+
+  it("are not sent at all: chat says to add a key", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const gen = streamChatWithLlm(client(), [{ role: "user", content: "hi" }]);
+    await expect(gen.next()).rejects.toThrow("uses its own AI key");
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
   });
 });

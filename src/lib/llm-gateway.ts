@@ -470,6 +470,14 @@ async function streamChatCaptureReasoning(
   return content;
 }
 
+/** What a user is told when an AI feature needs the organization's own key. */
+export const OWN_LLM_KEY_MESSAGE =
+  "This organization is billed through AWS Marketplace and uses its own AI key. Add one under Settings → LLM Config.";
+
+/** A client built for an organization that must add its own key and has not. */
+const lacksOwnKey = (c: LlmClient) =>
+  c.type !== "ollama" && c.client.apiKey === OWN_LLM_KEY_REQUIRED;
+
 export async function analyzeWithLlm(
   llmClient: LlmClient,
   model: string,
@@ -491,6 +499,9 @@ export async function analyzeWithLlm(
     onReasoning?: (delta: string) => void;
   },
 ): Promise<string> {
+  // No request is sent with the placeholder key: it could only be refused.
+  // An empty answer is what a refused request already gives every caller.
+  if (lacksOwnKey(llmClient)) return "";
   const temperature = options?.temperature ?? 0.1;
   const {
     system: systemPrompt,
@@ -794,6 +805,7 @@ export async function* streamChatWithLlm(
   rawMessages: ChatMessage[],
   options?: { temperature?: number; maxTokens?: number; redaction?: RedactionSession },
 ): AsyncGenerator<string> {
+  if (lacksOwnKey(llmClient)) throw new Error(OWN_LLM_KEY_MESSAGE);
   const temperature = options?.temperature ?? 0.7;
   const maxTokens = options?.maxTokens ?? 2048;
   const systemIdx = rawMessages.findIndex((m) => m.role === "system");

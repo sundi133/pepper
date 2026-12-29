@@ -36,8 +36,11 @@ npx tsx prisma/seed.ts || echo "[entrypoint] seed failed; continuing"
 # Shield tagless agent detection (scripts/agd-tagless): opt-in. Off, Pepper
 # starts exactly as before with `next start`.
 if [ "${SHIELD_AGD_TAGLESS:-off}" = "on" ]; then
-  echo "[entrypoint] Starting Pepper API with Shield request summaries…"
-  exec node scripts/agd-tagless/server.mjs
+  if [ -f scripts/agd-tagless/server.mjs ]; then
+    echo "[entrypoint] Starting Pepper API with Shield request summaries…"
+    exec node scripts/agd-tagless/server.mjs
+  fi
+  echo "[entrypoint] SHIELD_AGD_TAGLESS=on but scripts/agd-tagless is not in this image: starting without it"
 fi
 
 echo "[entrypoint] Starting Pepper API…"

@@ -23,11 +23,11 @@ Tests sit beside the code as `<name>.test.ts` and never call AWS or a hosted dat
 
 ### Part 2. Sign-up from AWS
 
-- [ ] T2. Add the settings reader and `registerPendingSubscription`: resolve the token with AWS,
+- [x] T2. Add the settings reader and `registerPendingSubscription`: resolve the token with AWS,
   refuse another product, keep one `pending` row per license. Add the AWS metering SDK. — _files:_
   `src/lib/aws-marketplace/config.ts`, `src/lib/aws-marketplace/register.ts` and its test,
   `package.json` — _verify:_ tests for: our product, another product, AWS refusing, a second visit.
-- [ ] T3. Add the signed cookie that carries the pending subscription. — _files:_
+- [x] T3. Add the signed cookie that carries the pending subscription. — _files:_
   `src/lib/aws-marketplace/pending-cookie.ts` and its test — _verify:_ tests for: round trip,
   altered value, expired value, missing secret.
 - [ ] T4. Add `POST /api/aws-marketplace/register` and let it through the cross-site check. Off

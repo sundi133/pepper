@@ -30,6 +30,21 @@ function decryptLlmApiKey(stored: string | null | undefined): string | undefined
 }
 
 /**
+ * True when a stored key is one of the instance's own keys rather than the
+ * organization's. A new organization is given a copy of the instance's key at
+ * sign-up, so a saved key is not proof that it belongs to the organization.
+ */
+export function isInstanceLlmKey(stored: string | null | undefined): boolean {
+  const key = decryptLlmApiKey(stored)?.trim();
+  if (!key) return false;
+  return [
+    process.env.LLM_API_KEY,
+    process.env.OPENAI_API_KEY,
+    process.env.OPENROUTER_API_KEY,
+  ].some((k) => k?.trim() === key);
+}
+
+/**
  * Build LLM config from org settings + env vars.
  *
  * If the user has stored an API key in Settings → LLM, use DB settings

@@ -39,7 +39,7 @@ Tests sit beside the code as `<name>.test.ts` and never call AWS or a hosted dat
 
 ### Part 3. Linking
 
-- [ ] T5. Add `linkSubscription`: an unlinked `pending` row becomes `active` for one organization,
+- [x] T5. Add `linkSubscription`: an unlinked `pending` row becomes `active` for one organization,
   the organization is marked `requireOwnLlmKey`, and a saved AI key equal to the instance's is
   removed. Two links at once cannot both win. — _files:_ `src/lib/aws-marketplace/link.ts` and its
   test — _verify:_ tests for: links, already linked here, linked elsewhere, ended, instance key

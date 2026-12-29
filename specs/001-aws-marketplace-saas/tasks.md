@@ -14,10 +14,12 @@ Tests sit beside the code as `<name>.test.ts` and never call AWS or a hosted dat
 
 ### Part 1. Records
 
-- [ ] T1. Add the `AwsSubscription` and `AwsUsageRecord` models and `OrgSettings.requireOwnLlmKey`,
+- [x] T1. Add the `AwsSubscription` and `AwsUsageRecord` models and `OrgSettings.requireOwnLlmKey`,
   with one SQL file that is safe to run twice. — _files:_ `prisma/schema.prisma`,
   `prisma/migrations/20261229_aws_marketplace/migration.sql` — _verify:_ `npx prisma validate`,
-  `npx prisma generate`, and the SQL applied twice to the local database without error.
+  `npx prisma generate`, and the SQL applied twice to the local database without error. Passed on
+  29 Dec 2026 on a throwaway local Postgres 16: the schema from `main`, then the SQL twice, then
+  `prisma migrate diff` against the new schema reported no difference.
 
 ### Part 2. Sign-up from AWS
 

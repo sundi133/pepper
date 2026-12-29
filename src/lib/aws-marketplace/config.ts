@@ -1,0 +1,17 @@
+// Settings for the AWS Marketplace listing (specs/001-aws-marketplace-saas).
+// Read on each call, so a test can set them and a restart is all a change needs.
+
+/** The switch for everything AWS Marketplace. Off: no table is read and AWS is never called. */
+export const awsMarketplaceEnabled = () => process.env.AWS_MARKETPLACE_ENABLED === "true";
+
+/** Where AWS is called. Uses the server's own AWS credentials. */
+export const awsMarketplaceRegion = () => process.env.AWS_MARKETPLACE_REGION?.trim() || "us-east-1";
+
+/** Our listing's product code. A token or event for any other product is refused. */
+export const awsProductCode = () => process.env.AWS_MARKETPLACE_PRODUCT_CODE?.trim() || null;
+
+/** The listing's public page, for "subscribe again" links. Null until it is set. */
+export const awsListingUrl = () => process.env.AWS_MARKETPLACE_LISTING_URL?.trim() || null;
+
+/** Where AWS posts the buyer after they subscribe. Also named in src/middleware.ts. */
+export const AWS_REGISTER_PATH = "/api/aws-marketplace/register";

@@ -139,7 +139,13 @@ export async function POST(
   // Get org LLM config
   const orgSettings = await prisma.orgSettings.findUnique({
     where: { organizationId: orgId },
-    select: { llmApiKey: true, llmProvider: true, llmBaseUrl: true, llmModel: true },
+    select: {
+      llmApiKey: true,
+      llmProvider: true,
+      llmBaseUrl: true,
+      llmModel: true,
+      requireOwnLlmKey: true,
+    },
   });
 
   const llmCfg = getLlmConfig(orgSettings);

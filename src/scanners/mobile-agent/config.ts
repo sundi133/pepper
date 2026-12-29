@@ -12,6 +12,7 @@ import {
   AGENT_SCAN_MAX_STEPS,
   AGENT_SCAN_TIMEOUT_MINUTES,
 } from "@/lib/constants";
+import { OWN_LLM_KEY_REQUIRED } from "@/lib/llm-gateway";
 
 const DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 
@@ -20,6 +21,8 @@ export interface AgentKeySource {
   llmProvider?: string;
   llmBaseUrl?: string;
   llmApiKey?: string;
+  /** AWS Marketplace organization: the instance's own OpenRouter key is never used. */
+  requireOwnLlmKey?: boolean;
 }
 
 export type WebSearchProvider = "tavily" | "brave";
@@ -71,13 +74,17 @@ const MAX_CMD_TIMEOUT_MS = 10 * 60_000;
 function resolveOpenRouter(
   org?: AgentKeySource,
 ): { apiKey: string; baseUrl: string; keySource: "org" | "env" } | null {
-  if (org?.llmProvider === "openrouter" && org.llmApiKey?.trim()) {
+  const orgKey = org?.llmApiKey?.trim();
+  const hasOwnKey = !!orgKey && orgKey !== OWN_LLM_KEY_REQUIRED;
+  if (org?.llmProvider === "openrouter" && hasOwnKey) {
     return {
-      apiKey: org.llmApiKey.trim(),
+      apiKey: orgKey,
       baseUrl: org.llmBaseUrl?.trim() || DEFAULT_OPENROUTER_BASE_URL,
       keySource: "org",
     };
   }
+  // An AWS Marketplace organization never runs on the instance's key.
+  if (org?.requireOwnLlmKey || orgKey === OWN_LLM_KEY_REQUIRED) return null;
   const envKey = process.env.OPENROUTER_API_KEY?.trim();
   if (envKey) {
     return {

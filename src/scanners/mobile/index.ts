@@ -116,6 +116,10 @@ export const mobileLlmScanner: ScannerPlugin = {
     const anchor = findMobileAnchor(ctx.fileList);
     if (!anchor) return []; // not a mobile scan (no manifest / Info.plist) — no-op
 
+    // This review runs on the instance's own key only, so it is skipped for an
+    // AWS Marketplace organization, which must use its own.
+    if (ctx.orgSettings.requireOwnLlmKey) return [];
+
     const cfg = mobileReviewConfigFromEnv();
     if (!cfg) {
       logger.warn(

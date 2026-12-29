@@ -1,4 +1,4 @@
-import { createLlmClient, type LlmConfig } from "@/lib/llm-gateway";
+import { createLlmClient, OWN_LLM_KEY_REQUIRED, type LlmConfig } from "@/lib/llm-gateway";
 import { LLM_MAX_RESPONSE_TOKENS } from "@/lib/constants";
 
 export type LlmPreflight = { ok: true } | { ok: false; status?: number; reason: string };
@@ -20,6 +20,15 @@ const BLOCKING_STATUS: Record<number, string> = {
  * server errors and timeouts are transient and are not reported here.
  */
 export async function checkLlmAvailable(config: LlmConfig): Promise<LlmPreflight> {
+  // An AWS Marketplace organization that has not added its own key: nothing to
+  // ask a provider, and the instance's key is not used for it.
+  if (config.apiKey === OWN_LLM_KEY_REQUIRED) {
+    return {
+      ok: false,
+      reason:
+        "this organization is billed through AWS Marketplace and has not added its own AI key",
+    };
+  }
   const client = createLlmClient(config);
   if (client.type === "ollama") return { ok: true }; // local model: no account to run out of
   const model = config.model || client.model;

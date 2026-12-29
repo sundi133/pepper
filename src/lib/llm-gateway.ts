@@ -45,6 +45,24 @@ export function isInstanceLlmKey(stored: string | null | undefined): boolean {
 }
 
 /**
+ * Stands in for the key of an organization that must use its own AI key (an
+ * AWS Marketplace buyer) and has not saved one. It is deliberately not empty:
+ * wherever a key is empty, the instance's own key is used instead, and that
+ * must never happen for these organizations. A provider refuses it, and the
+ * scan then reports that AI analysis did not run.
+ */
+export const OWN_LLM_KEY_REQUIRED = "own-llm-key-required";
+
+/**
+ * The key for an organization that must use its own: its saved key, unless
+ * that is missing or really the instance's, in which case the placeholder.
+ */
+export function ownLlmKey(stored: string | null | undefined): string {
+  const key = decryptLlmApiKey(stored)?.trim();
+  return key && !isInstanceLlmKey(key) ? key : OWN_LLM_KEY_REQUIRED;
+}
+
+/**
  * Build LLM config from org settings + env vars.
  *
  * If the user has stored an API key in Settings → LLM, use DB settings
@@ -76,6 +94,17 @@ export function getLlmConfig(orgSettings?: Record<string, unknown> | null): { pr
     return typeof v === "string" ? v : undefined;
   };
   const dbApiKey = decryptLlmApiKey(str("llmApiKey"));
+
+  // An AWS Marketplace organization: its own key or the placeholder, never
+  // the instance's key from the environment.
+  if (orgSettings?.requireOwnLlmKey === true) {
+    return {
+      provider: str("llmProvider") || envProvider,
+      baseUrl: str("llmBaseUrl") || envBaseUrl,
+      apiKey: ownLlmKey(str("llmApiKey")),
+      model: str("llmModel") || envModel,
+    };
+  }
 
   if (dbApiKey) {
     return {

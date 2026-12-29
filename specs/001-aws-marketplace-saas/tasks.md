@@ -67,7 +67,7 @@ Tests sit beside the code as `<name>.test.ts` and never call AWS or a hosted dat
 
 ### Part 5. AI key
 
-- [ ] T10. Make `getLlmConfig` return no key for a `requireOwnLlmKey` organization unless it has
+- [x] T10. Make `getLlmConfig` return no key for a `requireOwnLlmKey` organization unless it has
   saved its own, and check the callers that pass no settings. — _files:_ `src/lib/llm-gateway.ts`
   and a test — _verify:_ tests for: direct customer unchanged, AWS organization with no key gets
   none, with the instance's key gets none, with its own key gets it.

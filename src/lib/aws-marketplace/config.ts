@@ -23,5 +23,8 @@ export const awsLinesPerUnit = () => {
   return Number.isInteger(n) && n > 0 ? n : 1000;
 };
 
+/** The SQS queue that receives the listing's subscription events. Null: none is read. */
+export const awsEventsQueueUrl = () => process.env.AWS_MARKETPLACE_EVENTS_QUEUE_URL?.trim() || null;
+
 /** Where AWS posts the buyer after they subscribe. Also named in src/middleware.ts. */
 export const AWS_REGISTER_PATH = "/api/aws-marketplace/register";

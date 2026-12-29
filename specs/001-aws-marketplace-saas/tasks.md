@@ -88,7 +88,7 @@ Tests sit beside the code as `<name>.test.ts` and never call AWS or a hosted dat
 
 ### Part 7. Subscription changes
 
-- [ ] T14. Add `applyMarketplaceEvent` and the queue reader, and run it on the worker's timer.
+- [x] T14. Add `applyMarketplaceEvent` and the queue reader, and run it on the worker's timer.
   — _files:_ `src/lib/aws-marketplace/subscription-events.ts` and its test,
   `src/worker/scheduler.ts`, `package.json` — _verify:_ tests for: deprovisioned ends, same event
   twice, another product ignored, unknown license, a failed event stays in the queue.

@@ -26,6 +26,7 @@
     "@anthropic-ai/sdk": "^0.105.0",
     "@auth/prisma-adapter": "^2.11.1",
     "@aws-sdk/client-marketplace-metering": "^3.1161.0",
+    "@aws-sdk/client-sqs": "^3.1198.0",
     "@modelcontextprotocol/sdk": "^1.31.0",
     "@node-saml/node-saml": "^5.1.0",
     "@prisma/adapter-pg": "^7.4.1",

@@ -42,12 +42,21 @@ export function startScheduler() {
   void purgeNotifications();
   setInterval(() => void purgeNotifications(), NOTIFICATION_PURGE_INTERVAL_MS).unref?.();
 
-  // AWS Marketplace: report finished hours of usage. Does nothing, and reads
-  // nothing, unless the switch is on.
+  // AWS Marketplace: read subscription events, then report finished hours of
+  // usage. Does nothing, and reads nothing, unless the switch is on.
   let awsBusy = false;
   const awsMarketplaceTick = async () => {
     if (!awsMarketplaceEnabled() || awsBusy) return;
     awsBusy = true;
+    // Events first, so a subscription that just ended has its open hour sent below.
+    try {
+      const { drainSubscriptionEvents } = await import(
+        "@/lib/aws-marketplace/subscription-events"
+      );
+      await drainSubscriptionEvents();
+    } catch (err) {
+      logger.error({ err }, "AWS Marketplace event read failed");
+    }
     try {
       const { reportDueUsage } = await import("@/lib/aws-marketplace/usage");
       const settled = await reportDueUsage();

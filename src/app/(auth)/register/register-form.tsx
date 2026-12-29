@@ -22,7 +22,14 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { getSourceCodeUrl } from "@/lib/app-source";
 import { Code2, Github, UserPlus } from "lucide-react";
 
-export function RegisterForm({ captchaSiteKey }: { captchaSiteKey: string }) {
+export function RegisterForm({
+  captchaSiteKey,
+  fromAws = false,
+}: {
+  captchaSiteKey: string;
+  /** The buyer arrived from AWS Marketplace and has a subscription waiting. */
+  fromAws?: boolean;
+}) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -140,6 +147,13 @@ export function RegisterForm({ captchaSiteKey }: { captchaSiteKey: string }) {
               <CardDescription className="text-base">
                 Register a new organization on Pepper
               </CardDescription>
+              {fromAws && (
+                <p className="rounded-md border bg-muted px-3 py-2 text-sm" role="status">
+                  You subscribed through AWS Marketplace. Create your account here and its scans
+                  are billed through AWS. Already have an account? Sign in, then link the
+                  subscription from your dashboard.
+                </p>
+              )}
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-4">

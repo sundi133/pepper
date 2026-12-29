@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { getSession, getActiveOrgId } from "@/lib/auth-guard";
+import { awsMarketplaceEnabled } from "@/lib/aws-marketplace/config";
+import { AwsMarketplaceNotice } from "@/components/aws-marketplace/notice";
 
 export default async function DashboardLayout({
   children,
@@ -26,6 +28,7 @@ export default async function DashboardLayout({
         <Topbar activeOrgId={activeOrgId} />
         <main className="flex-1 min-w-0 overflow-x-hidden px-4 py-5 sm:px-6 lg:px-8">
           <div className="page-shell min-w-0 max-w-full overflow-hidden">
+            {awsMarketplaceEnabled() && <AwsMarketplaceNotice />}
             {children}
           </div>
         </main>

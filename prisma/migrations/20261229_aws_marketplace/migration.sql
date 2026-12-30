@@ -67,3 +67,11 @@ DO $$ BEGIN
       CHECK ("outcome" IN ('reported', 'not-subscribed', 'expired', 'too-small'));
   END IF;
 END $$;
+
+-- As on the DAST tables: only the server reads or writes these. The hosted
+-- database is Supabase, whose Data API serves the public schema; with row
+-- level security on and no policy, that API can neither read nor write them.
+-- The app connects as the tables' owner, which row level security does not
+-- restrict. Harmless on plain Postgres. Safe to run twice.
+ALTER TABLE "AwsSubscription" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "AwsUsageRecord" ENABLE ROW LEVEL SECURITY;

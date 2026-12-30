@@ -14,6 +14,12 @@ one column (`OrgSettings.requireOwnLlmKey`, default false). Nothing existing is 
 
 Check: `SELECT count(*) FROM "AwsSubscription";` answers 0.
 
+Timing: run it right before merging, and once more when the deploy is live. The app's start script
+makes the database match the code's schema, so a restart of the old code between the SQL and the
+deploy removes the new empty tables and column again (existing data is untouched), and the new
+code then puts them back without the value checks and the access lock, which only this SQL adds.
+The second run restores those. Tested on a throwaway copy, 2026-12-30.
+
 ## 2. Deploy the branch
 
 Merge and deploy `feat/aws-marketplace` as usual, API and worker. With the switch off, the only

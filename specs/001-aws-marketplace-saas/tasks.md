@@ -125,8 +125,8 @@ Tests sit beside the code as `<name>.test.ts` and never call AWS or a hosted dat
 
 ### Part 9. Live test
 
-- [ ] T16. **Waiting on Aayush.** Listing in Limited state with the agreed unit, the test buyer
-  account allowlisted, a $0 private offer, and the product code sent to Sai.
+- [x] T16. **Aayush, done 2026-12-30.** Listing in Limited state with the agreed unit, the test
+  buyer account allowlisted, and the product code sent. No $0 offer: the test pays the real price.
 - [ ] T17. **Sai.** SQL on the hosted database, settings and AWS credentials on the instance, the
   queue and the EventBridge rule in the seller account. The steps are in `go-live.md`.
 - [ ] T18. **Sai.** Subscribe with the test buyer, register, run one scan, wait for the hour to

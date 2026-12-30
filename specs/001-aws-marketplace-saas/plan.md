@@ -2,10 +2,10 @@
 
 **Spec:** ./spec.md · **Status:** Draft · **Written:** 2026-12-29
 
-> **Still open, and what waits on each.** (1) Unit size: only the last step of the usage report.
-> (2) Stopped scans: nothing, they are free until decided otherwise. (3) Listing type: the live test
-> and whether an entitlement read is ever needed. (4) How schema changes reach the hosted database:
-> only how the SQL is handed over.
+> **Answered by Aayush on 2026-12-30.** Unit: 1,000 lines at $0.06, `thousand_lines_scanned`.
+> Stopped scans: free. Listing: Limited, pay as you go, usage through BatchMeterUsage, no
+> entitlement read. Product code `copupaikbxn06giylma4ltfdq`, product ID `prod-5hoiexidcduss`.
+> No $0 private offer: the test buyer pays the real price.
 
 ## Approach
 
@@ -155,8 +155,8 @@ written in this repo.
 
 - Each module has a vitest file that passes in stand-ins for AWS and the database.
 - `npm test` and `npm run lint` after every task; `npm run build` after tasks that touch routes.
-- The live test needs the real listing in Limited state, the test buyer account allowlisted and a
-  $0 private offer. Aayush sets those up; Sai runs every AWS step.
+- The live test needs the real listing in Limited state, and the test buyer account allowlisted
+  (both done 2026-12-30). There is no $0 offer, so the test costs real money. Sai runs every AWS step.
 
 ## What needs people
 

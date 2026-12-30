@@ -120,13 +120,14 @@ customer. What is missing is everything that connects a Marketplace subscription
 - [ ] On the real listing in Limited state: ResolveCustomer and BatchMeterUsage each succeed for the
       product, confirmed in CloudTrail.
 
-## Open questions
+## Answered questions
 
-1. **Unit size.** Aayush suggested reporting fractions of a million lines. The AWS SDK version DAST
-   uses has no field for that. Proposed: the unit is 1,000 lines at $0.06, sent as whole numbers.
-   Until answered, usage is stored in lines, so only the last step changes.
-2. **Stopped scans.** The app does not know how far a stopped scan got. Proposed: free at launch.
-3. **Listing type.** With no annual plan this may not be a contract listing like DAST. Aayush is
-   confirming, and with it which checks AWS needs before the listing can go public.
+Answered by Aayush on 2026-12-30.
+
+1. **Unit size.** 1,000 lines at $0.06, sent as whole numbers. Dimension `thousand_lines_scanned`.
+2. **Stopped scans.** Free at launch. Only completed scans are billed.
+3. **Listing type.** Limited, pay as you go. Usage goes through BatchMeterUsage and there is no
+   entitlement read. AWS runs two tests before the listing can go public: buyer onboarding and
+   metering. Product code `copupaikbxn06giylma4ltfdq`, product ID `prod-5hoiexidcduss`.
 4. **How schema changes reach the hosted database.** The API container applies them itself at
    start-up. The SQL here is written so that running it by hand first is also safe.

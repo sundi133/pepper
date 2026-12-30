@@ -41,7 +41,7 @@ c. An IAM user or role for the app with only these permissions:
 
 | Name | Value |
 | --- | --- |
-| `AWS_MARKETPLACE_PRODUCT_CODE` | the product code Aayush sends |
+| `AWS_MARKETPLACE_PRODUCT_CODE` | `copupaikbxn06giylma4ltfdq` |
 | `AWS_MARKETPLACE_REGION` | `us-east-1` |
 | `AWS_MARKETPLACE_LISTING_URL` | the listing's public page, once it has one |
 | `AWS_MARKETPLACE_EVENTS_QUEUE_URL` | the queue's URL from step 3a |
@@ -64,7 +64,10 @@ Check: `POST https://sast.votal.ai/api/aws-marketplace/register` with no body an
 
 ## 6. Live test with the test buyer (110106167239)
 
-Needs Aayush's Limited listing, the allowlist and a $0 private offer first.
+The Limited listing and the allowlist are in place (2026-12-30). There is no $0 offer: the test
+buyer pays the real price, $0.06 per 1,000 lines, so a 10,000-line scan costs $0.60. Use a small
+repository. When this passes, tell Aayush, who runs AWS's two tests with us: buyer onboarding and
+metering.
 
 1. Subscribe as the test buyer and choose "Set up your account". You land on the sign-up page with
    a line saying you came from AWS Marketplace. Create an account.

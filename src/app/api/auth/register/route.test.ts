@@ -15,6 +15,7 @@ vi.mock("@/lib/aws-marketplace/link", () => ({
   linkFromCookie: (...a: unknown[]) => linkFromCookie(...a),
 }));
 
+import { writeAuditLog } from "@/lib/audit-log";
 import { POST } from "./route";
 
 const register = (cookie?: string) =>
@@ -58,6 +59,9 @@ describe("POST /api/auth/register and an AWS Marketplace subscription", () => {
     expect(linkFromCookie).toHaveBeenCalledWith("signed-value", "org-1", "buyer@example.com");
     expect((await res.json()).awsSubscription).toEqual({ linked: true });
     expect(res.headers.get("set-cookie")).toContain("pepper_aws_pending=;");
+    expect(writeAuditLog).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "settings.aws_subscription.linked", organizationId: "org-1" }),
+    );
   });
 
   it("still signs the buyer up when the subscription cannot be linked, and says why", async () => {

@@ -76,6 +76,16 @@ export async function POST(req: NextRequest) {
         organization.id,
         user.email,
       );
+      if (aws?.ok) {
+        await writeAuditLog({
+          organizationId: organization.id,
+          userId: user.id,
+          action: "settings.aws_subscription.linked",
+          resource: "organization",
+          resourceId: organization.id,
+          ipAddress: ipFromHeaders(req.headers),
+        });
+      }
     } catch (error) {
       logger.error({ error }, "[aws-marketplace] link at sign-up failed");
     }

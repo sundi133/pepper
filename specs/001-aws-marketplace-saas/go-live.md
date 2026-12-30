@@ -7,8 +7,9 @@ Until step 5, the switch is off and the app behaves exactly as it does today.
 
 ## 1. Run the SQL on the hosted database
 
-Paste the whole of `prisma/migrations/20261229_aws_marketplace/migration.sql` into the SQL editor
-and run it. It is safe to run twice. It adds two tables (`AwsSubscription`, `AwsUsageRecord`) and
+The hosted database is a Supabase Postgres (the app and worker run on Railway, project
+`votal-ai-sast`). In the Supabase dashboard, open that project's SQL Editor, paste the whole of
+`prisma/migrations/20261229_aws_marketplace/migration.sql` and run it. It is safe to run twice. It adds two tables (`AwsSubscription`, `AwsUsageRecord`) and
 one column (`OrgSettings.requireOwnLlmKey`, default false). Nothing existing is changed.
 
 Check: `SELECT count(*) FROM "AwsSubscription";` answers 0.

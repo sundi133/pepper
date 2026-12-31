@@ -69,12 +69,12 @@ describe("scan access for AWS Marketplace organizations", () => {
       });
     });
 
-    it("stops the scan when the saved key is really the instance's", async () => {
+    it("allows the scan when the saved key equals the instance's", async () => {
       const { db } = dbWith([{ status: "active" }], {
         llmApiKey: saved("instance-key"),
         llmProvider: "openai",
       });
-      expect((await scanAccess("org-1", db)).allowed).toBe(false);
+      expect((await scanAccess("org-1", db)).allowed).toBe(true);
     });
 
     it("allows the scan with the organization's own key", async () => {

@@ -40,9 +40,9 @@ describe("getLlmConfig", () => {
     expect(cfg.apiKey).toBe(OWN_LLM_KEY_REQUIRED);
   });
 
-  it("does not accept the instance's key saved as the organization's", () => {
+  it("accepts a key saved in Settings even when it equals the instance's", () => {
     const cfg = getLlmConfig({ requireOwnLlmKey: true, llmApiKey: saved(INSTANCE) });
-    expect(cfg.apiKey).toBe(OWN_LLM_KEY_REQUIRED);
+    expect(cfg.apiKey).toBe(INSTANCE);
   });
 
   it("uses an AWS organization's own key and provider", () => {
@@ -69,12 +69,12 @@ describe("the key a scan job carries", () => {
     expect(job.requireOwnLlmKey).toBe(true);
   });
 
-  it("is the placeholder when the saved key is really the instance's", () => {
+  it("is the saved key even when it equals the instance's", () => {
     const job = buildOrgSettingsForJob(
       { requireOwnLlmKey: true, llmApiKey: saved(INSTANCE) },
       "org-1",
     );
-    expect(job.llmApiKey).toBe(OWN_LLM_KEY_REQUIRED);
+    expect(job.llmApiKey).toBe(INSTANCE);
   });
 
   it("is the AWS organization's own key when it has one", () => {

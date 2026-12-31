@@ -246,6 +246,17 @@ export function RepositoryInventory({
                   const href = repo.scanId
                     ? `/scans/${repo.scanId}`
                     : `/projects/${repo.projectId}`;
+                  // A repository whose first scan never started (refused, or
+                  // failed to queue) has no scan to rescan but can still be
+                  // scanned from its URL; handleRescan does that.
+                  const canScan =
+                    Boolean(repo.scanId) ||
+                    Boolean(
+                      projects
+                        .find((p) => p.id === repo.projectId)
+                        ?.repoUrl?.trim(),
+                    );
+                  const scanLabel = repo.scanId ? "Rescan" : "Scan";
 
                   return (
                     <TableRow
@@ -300,7 +311,7 @@ export function RepositoryInventory({
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1 shrink-0">
-                          {repo.scanId && (
+                          {canScan && (
                             <Button
                               variant="outline"
                               size="sm"
@@ -318,7 +329,7 @@ export function RepositoryInventory({
                                     "animate-spin",
                                 )}
                               />
-                              <span className="hidden sm:inline">Rescan</span>
+                              <span className="hidden sm:inline">{scanLabel}</span>
                             </Button>
                           )}
                           <DropdownMenu>
@@ -341,14 +352,14 @@ export function RepositoryInventory({
                                   Open repository
                                 </Link>
                               </DropdownMenuItem>
-                              {repo.scanId && (
+                              {canScan && (
                                 <>
                                   <DropdownMenuSeparator />
                                   <DropdownMenuItem
                                     onClick={() => void handleRescan(repo)}
                                   >
                                     <RotateCcw className="mr-2 h-3.5 w-3.5" />
-                                    Rescan
+                                    {scanLabel}
                                   </DropdownMenuItem>
                                 </>
                               )}

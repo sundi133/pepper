@@ -54,12 +54,14 @@ export function isInstanceLlmKey(stored: string | null | undefined): boolean {
 export const OWN_LLM_KEY_REQUIRED = "own-llm-key-required";
 
 /**
- * The key for an organization that must use its own: its saved key, unless
- * that is missing or really the instance's, in which case the placeholder.
+ * The key for an organization that must use its own: its saved key, or the
+ * placeholder when it has none. A key someone saved in Settings is accepted
+ * whatever it is, even one equal to the instance's. The copy of the instance's
+ * key that sign-up gives a new organization is removed when the subscription
+ * is linked (aws-marketplace/link.ts), so it never counts as saved.
  */
 export function ownLlmKey(stored: string | null | undefined): string {
-  const key = decryptLlmApiKey(stored)?.trim();
-  return key && !isInstanceLlmKey(key) ? key : OWN_LLM_KEY_REQUIRED;
+  return decryptLlmApiKey(stored)?.trim() || OWN_LLM_KEY_REQUIRED;
 }
 
 /**

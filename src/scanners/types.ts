@@ -30,6 +30,8 @@ export interface ScanContext {
     llmBaseUrl: string;
     llmModel: string;
     llmApiKey?: string;
+    /** AWS Marketplace organization: the instance's own AI keys are never used. */
+    requireOwnLlmKey?: boolean;
     enableLlmSast: boolean;
     enableLlmSecrets: boolean;
     osvApiUrl: string;

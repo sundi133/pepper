@@ -4,6 +4,7 @@ const chatCreate = vi.fn();
 const messagesCreate = vi.fn();
 let type = "openrouter";
 vi.mock("@/lib/llm-gateway", () => ({
+  OWN_LLM_KEY_REQUIRED: "own-llm-key-required",
   createLlmClient: () =>
     type === "anthropic"
       ? { type, model: "m", client: { messages: { create: messagesCreate } } }

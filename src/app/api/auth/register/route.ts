@@ -8,6 +8,11 @@ import {
   registerNewUser,
   RegisterUserError,
 } from "@/lib/register-user";
+import { linkFromCookie, type LinkResult } from "@/lib/aws-marketplace/link";
+import {
+  PENDING_AWS_SUBSCRIPTION_COOKIE,
+  pendingSubscriptionClearCookie,
+} from "@/lib/aws-marketplace/pending-cookie";
 
 const registerSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
@@ -60,7 +65,32 @@ export async function POST(req: NextRequest) {
       ipAddress: ipFromHeaders(req.headers),
     });
 
-    return NextResponse.json(
+    // A buyer who arrived from AWS Marketplace carries their subscription in a
+    // signed cookie: link it to the organization just created. Null for
+    // everyone else. A failure here must not undo the sign-up; the cookie
+    // stays, and the buyer is offered the link again after signing in.
+    let aws: LinkResult | null = null;
+    try {
+      aws = await linkFromCookie(
+        req.cookies.get(PENDING_AWS_SUBSCRIPTION_COOKIE)?.value,
+        organization.id,
+        user.email,
+      );
+      if (aws?.ok) {
+        await writeAuditLog({
+          organizationId: organization.id,
+          userId: user.id,
+          action: "settings.aws_subscription.linked",
+          resource: "organization",
+          resourceId: organization.id,
+          ipAddress: ipFromHeaders(req.headers),
+        });
+      }
+    } catch (error) {
+      logger.error({ error }, "[aws-marketplace] link at sign-up failed");
+    }
+
+    const res = NextResponse.json(
       {
         user: {
           id: user.id,
@@ -72,9 +102,14 @@ export async function POST(req: NextRequest) {
           name: organization.name,
           slug: organization.slug,
         },
+        ...(aws
+          ? { awsSubscription: aws.ok ? { linked: true } : { linked: false, reason: aws.reason } }
+          : {}),
       },
       { status: 201 },
     );
+    if (aws?.ok) res.headers.append("set-cookie", pendingSubscriptionClearCookie());
+    return res;
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(

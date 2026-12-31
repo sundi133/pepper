@@ -1397,6 +1397,15 @@ Schema:
       log.warn({ err }, "Failed to record lines scanned (non-blocking)");
     }
 
+    // An organization billed through AWS Marketplace pays by lines scanned.
+    // Same number as shown on the scan page; does nothing for anyone else.
+    try {
+      const { recordScanUsage } = await import("@/lib/aws-marketplace/usage");
+      await recordScanUsage(scanId, result.linesScanned);
+    } catch (err) {
+      log.error({ err }, "Failed to record AWS Marketplace usage for this scan");
+    }
+
     // 9b. Auto-resolve findings that were fixed (no longer appear in this scan)
     try {
       const { autoResolveFixedFindings } = await import(

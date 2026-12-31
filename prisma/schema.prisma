@@ -29,6 +29,7 @@ model Organization {
   notifications    Notification[]
   integrations     IntegrationConfig[]
   reportTemplates  ReportTemplate[]
+  awsSubscriptions AwsSubscription[]
 }
 
 /// Org-scoped GitHub OAuth (repository import & private clone). Token stored encrypted.
@@ -726,7 +727,63 @@ model OrgSettings {
   /// Copy expiring audit entries to object storage before deleting them.
   auditLogArchive       Boolean @default(true)
 
+  /// True once an AWS Marketplace subscription is linked: the instance's own
+  /// AI key is never used for this organization (specs/001-aws-marketplace-saas).
+  requireOwnLlmKey Boolean @default(false)
+
   organization Organization @relation(fields: [organizationId], references: [id])
+}
+
+// ─── AWS Marketplace (specs/001-aws-marketplace-saas) ──────────────
+
+/// One row per subscription a buyer makes on AWS Marketplace. Created
+/// "pending" when the buyer arrives from AWS, before they have an account, so
+/// organizationId stays null until an administrator links it. An organization
+/// with no row here is a direct customer.
+model AwsSubscription {
+  id             String    @id @default(cuid())
+  /// The buyer's AWS account. Not unique: one account can hold several subscriptions.
+  awsAccountId   String
+  /// AWS's identifier for this subscription.
+  licenseArn     String    @unique
+  /// Which listing it came from.
+  productCode    String?
+  organizationId String?
+  /// "pending" | "active" | "ended"
+  status         String    @default("pending")
+  /// For follow-up when sign-up is abandoned.
+  contactEmail   String?
+  createdAt      DateTime  @default(now())
+  linkedAt       DateTime?
+  endedAt        DateTime?
+
+  organization Organization?    @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  usage        AwsUsageRecord[]
+
+  @@index([organizationId])
+}
+
+/// Usage to report to AWS for billing: one row per completed scan. The worker
+/// sums the rows of each finished hour and reports the sum once. AWS identifies
+/// a report by subscription, unit and hour, so a retry cannot bill twice.
+model AwsUsageRecord {
+  id             String    @id @default(cuid())
+  subscriptionId String
+  /// The unit's name on the listing.
+  dimension      String
+  /// Lines of code scanned.
+  quantity       Int
+  usedAt         DateTime  @default(now())
+  /// The scan this is for. Unique, so a scan is never counted twice. Not a
+  /// foreign key: deleting a scan must not remove what was billed for it.
+  sourceRef      String?   @unique
+  /// null = not reported yet | "reported" | "not-subscribed" | "expired" | "too-small"
+  outcome        String?
+  reportedAt     DateTime?
+
+  subscription AwsSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([outcome, usedAt])
 }
 
 model SecurityPolicy {

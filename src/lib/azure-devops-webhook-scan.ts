@@ -4,6 +4,7 @@ import { buildOrgSettingsForJob } from "@/lib/org-settings-job";
 import { ensureWebhookScanSlot } from "@/lib/webhook-scan-slot";
 import { mainBranchWebhookScanType } from "@/lib/github-webhook-scan";
 import { parseAzureDevOpsRef } from "@/lib/parse-azure-devops-repo-input";
+import { scanAccess } from "@/lib/aws-marketplace/scan-access";
 
 export type AzureDevOpsWebhookProject = NonNullable<
   Awaited<ReturnType<typeof findProjectForAzureDevOpsWebhook>>
@@ -44,7 +45,13 @@ export async function queueAzureDevOpsWebhookScan(params: {
   commitSha?: string;
   baseSha?: string;
   prNumber?: number;
-}): Promise<{ scanId: string; status: "QUEUED" | "ALREADY_QUEUED" }> {
+}): Promise<{ scanId: string; status: "QUEUED" | "ALREADY_QUEUED" | "REFUSED" }> {
+  // An AWS Marketplace organization whose subscription has ended starts no
+  // new scans. Asked before a running scan is cancelled or a row is created.
+  if (!(await scanAccess(params.project.organizationId)).allowed) {
+    return { scanId: "", status: "REFUSED" };
+  }
+
   const commitSha = params.commitSha?.trim();
   const slot = await ensureWebhookScanSlot({
     projectId: params.project.id,

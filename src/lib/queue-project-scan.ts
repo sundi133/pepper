@@ -5,6 +5,7 @@ import { cancelActiveScansForProject } from "@/lib/active-project-scans";
 import { createScanQueuedNotification } from "@/lib/scan-notifications";
 import { buildOrgSettingsForJob } from "@/lib/org-settings-job";
 import { normalizeScanSelection } from "@/lib/scan-types";
+import { scanAccess } from "@/lib/aws-marketplace/scan-access";
 
 export async function queueProjectScan(params: {
   projectId: string;
@@ -18,6 +19,11 @@ export async function queueProjectScan(params: {
   useOrgBitbucketToken?: boolean;
   useOrgAzureDevOpsToken?: boolean;
 }): Promise<{ scanId: string }> {
+  // An AWS Marketplace organization whose subscription has ended starts no
+  // new scans. Asked before anything is created or cancelled.
+  const access = await scanAccess(params.organizationId);
+  if (!access.allowed) throw new Error(access.reason);
+
   const project = await prisma.project.findFirst({
     where: { id: params.projectId, organizationId: params.organizationId },
     include: { organization: true, buildGate: true },

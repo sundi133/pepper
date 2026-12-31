@@ -30,6 +30,39 @@ function decryptLlmApiKey(stored: string | null | undefined): string | undefined
 }
 
 /**
+ * True when a stored key is one of the instance's own keys rather than the
+ * organization's. A new organization is given a copy of the instance's key at
+ * sign-up, so a saved key is not proof that it belongs to the organization.
+ */
+export function isInstanceLlmKey(stored: string | null | undefined): boolean {
+  const key = decryptLlmApiKey(stored)?.trim();
+  if (!key) return false;
+  return [
+    process.env.LLM_API_KEY,
+    process.env.OPENAI_API_KEY,
+    process.env.OPENROUTER_API_KEY,
+  ].some((k) => k?.trim() === key);
+}
+
+/**
+ * Stands in for the key of an organization that must use its own AI key (an
+ * AWS Marketplace buyer) and has not saved one. It is deliberately not empty:
+ * wherever a key is empty, the instance's own key is used instead, and that
+ * must never happen for these organizations. A provider refuses it, and the
+ * scan then reports that AI analysis did not run.
+ */
+export const OWN_LLM_KEY_REQUIRED = "own-llm-key-required";
+
+/**
+ * The key for an organization that must use its own: its saved key, unless
+ * that is missing or really the instance's, in which case the placeholder.
+ */
+export function ownLlmKey(stored: string | null | undefined): string {
+  const key = decryptLlmApiKey(stored)?.trim();
+  return key && !isInstanceLlmKey(key) ? key : OWN_LLM_KEY_REQUIRED;
+}
+
+/**
  * Build LLM config from org settings + env vars.
  *
  * If the user has stored an API key in Settings → LLM, use DB settings
@@ -61,6 +94,17 @@ export function getLlmConfig(orgSettings?: Record<string, unknown> | null): { pr
     return typeof v === "string" ? v : undefined;
   };
   const dbApiKey = decryptLlmApiKey(str("llmApiKey"));
+
+  // An AWS Marketplace organization: its own key or the placeholder, never
+  // the instance's key from the environment.
+  if (orgSettings?.requireOwnLlmKey === true) {
+    return {
+      provider: str("llmProvider") || envProvider,
+      baseUrl: str("llmBaseUrl") || envBaseUrl,
+      apiKey: ownLlmKey(str("llmApiKey")),
+      model: str("llmModel") || envModel,
+    };
+  }
 
   if (dbApiKey) {
     return {
@@ -426,6 +470,14 @@ async function streamChatCaptureReasoning(
   return content;
 }
 
+/** What a user is told when an AI feature needs the organization's own key. */
+export const OWN_LLM_KEY_MESSAGE =
+  "This organization is billed through AWS Marketplace and uses its own AI key. Add one under Settings → LLM Config.";
+
+/** A client built for an organization that must add its own key and has not. */
+const lacksOwnKey = (c: LlmClient) =>
+  c.type !== "ollama" && c.client.apiKey === OWN_LLM_KEY_REQUIRED;
+
 export async function analyzeWithLlm(
   llmClient: LlmClient,
   model: string,
@@ -447,6 +499,9 @@ export async function analyzeWithLlm(
     onReasoning?: (delta: string) => void;
   },
 ): Promise<string> {
+  // No request is sent with the placeholder key: it could only be refused.
+  // An empty answer is what a refused request already gives every caller.
+  if (lacksOwnKey(llmClient)) return "";
   const temperature = options?.temperature ?? 0.1;
   const {
     system: systemPrompt,
@@ -750,6 +805,7 @@ export async function* streamChatWithLlm(
   rawMessages: ChatMessage[],
   options?: { temperature?: number; maxTokens?: number; redaction?: RedactionSession },
 ): AsyncGenerator<string> {
+  if (lacksOwnKey(llmClient)) throw new Error(OWN_LLM_KEY_MESSAGE);
   const temperature = options?.temperature ?? 0.7;
   const maxTokens = options?.maxTokens ?? 2048;
   const systemIdx = rawMessages.findIndex((m) => m.role === "system");

@@ -1,5 +1,6 @@
 import { decryptSecret } from "@/lib/token-encryption";
 import { logger } from "@/lib/logger";
+import { ownLlmKey } from "@/lib/llm-gateway";
 import type { ScanJobData } from "@/lib/queue";
 
 type RawOrgSettings = {
@@ -7,6 +8,7 @@ type RawOrgSettings = {
   llmBaseUrl?: string | null;
   llmModel?: string | null;
   llmApiKey?: string | null;
+  requireOwnLlmKey?: boolean | null;
   enableLlmSast?: boolean | null;
   enableLlmSecrets?: boolean | null;
   osvApiUrl?: string | null;
@@ -70,13 +72,20 @@ export function buildOrgSettingsForJob(
     return stored;
   }
 
-  const dbKey = decryptLlmApiKey(orgSettings?.llmApiKey);
+  // An AWS Marketplace organization uses only its own key. With none saved it
+  // gets the placeholder, which is never empty, so the instance's key below
+  // (and every client's own fallback) is not reached.
+  const ownOnly = orgSettings?.requireOwnLlmKey === true;
+  const dbKey = ownOnly
+    ? ownLlmKey(orgSettings?.llmApiKey)
+    : decryptLlmApiKey(orgSettings?.llmApiKey);
 
   return {
     llmProvider: dbKey ? (orgSettings?.llmProvider || process.env.LLM_PROVIDER || "openai") : (process.env.LLM_PROVIDER || "openai"),
     llmBaseUrl: dbKey ? (orgSettings?.llmBaseUrl || process.env.LLM_BASE_URL || "https://api.openai.com/v1") : (process.env.LLM_BASE_URL || "https://api.openai.com/v1"),
     llmModel: dbKey ? (orgSettings?.llmModel || process.env.LLM_MODEL || "gpt-4o-mini") : (process.env.LLM_MODEL || "gpt-4o-mini"),
     llmApiKey: dbKey || process.env.LLM_API_KEY,
+    ...(ownOnly ? { requireOwnLlmKey: true } : {}),
     enableLlmSast: orgSettings?.enableLlmSast ?? true,
     enableLlmSecrets: orgSettings?.enableLlmSecrets ?? true,
     osvApiUrl: orgSettings?.osvApiUrl || "https://api.osv.dev",

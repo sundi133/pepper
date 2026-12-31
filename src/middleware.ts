@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit } from "./lib/rate-limit";
 import { agentDetectionCspSources, agentDetectionDecoys, isDecoyPath } from "./lib/agent-detection";
 import { forwardDecoy, robotsTxt } from "./lib/agent-detection-decoys";
+import { AWS_REGISTER_PATH } from "./lib/aws-marketplace/config";
 
 // ---------------------------------------------------------------------------
 // 1. CORS / trusted-origin allowlist
@@ -231,6 +232,9 @@ export async function middleware(req: NextRequest) {
     if (
       MUTATING_METHODS.has(method) &&
       !pathname.startsWith("/api/auth/") &&
+      // AWS Marketplace posts the buyer here from its own site. The route
+      // trusts only the token, and only after AWS resolves it.
+      pathname !== AWS_REGISTER_PATH &&
       hasSessionCookie(req)
     ) {
       const sourceOrigin = origin ?? originOf(req.headers.get("referer"));
